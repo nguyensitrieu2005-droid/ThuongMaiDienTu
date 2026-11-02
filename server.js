@@ -693,5 +693,276 @@ app.post('/orders/:id/suborders/:sid/cancel', requireLogin, async (req, res) => 
   res.redirect(`/orders/${orderId}?${key}=${enc(msg)}`);
 });
 
+// ================= KENH NGUOI BAN =================
+function slugify(text) {
+  return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 150) || 'item';
+}
+const uniqueSuffix = () => Date.now().toString(36);
+
+app.locals.productStatus = { active: 'Đang bán', hidden: 'Đang ẩn', discontinued: 'Ngừng kinh doanh' };
+
+async function requireSeller(req, res, next) {
+  if (!req.session.user) return res.redirect('/login');
+  try {
+    const [rows] = await pool.query('SELECT * FROM shops WHERE user_id = ?', [req.session.user.id]);
+    if (!rows[0]) return res.redirect('/seller/register');
+    req.shop = rows[0];
+    res.locals.shop = rows[0];
+    next();
+  } catch (err) { next(err); }
+}
+
+function requireApprovedShop(req, res, next) {
+  if (req.shop.status !== 'approved') return res.redirect('/seller');
+  next();
+}
+
+// ---------- Dang ky mo shop ----------
+app.get('/seller/register', requireLogin, async (req, res) => {
+  const [rows] = await pool.query('SELECT id FROM shops WHERE user_id = ?', [req.session.user.id]);
+  if (rows[0]) return res.redirect('/seller');
+  res.render('seller/register', { error: null, form: {} });
+});
+
+app.post('/seller/register', requireLogin, async (req, res) => {
+  const userId = req.session.user.id;
+  const { shop_name, description, pickup_address } = req.body;
+  const form = { shop_name, description, pickup_address };
+  if (!shop_name || shop_name.trim().length < 3) {
+    return res.render('seller/register', { error: 'Tên shop phải có ít nhất 3 ký tự.', form });
+  }
+  const [exist] = await pool.query('SELECT id FROM shops WHERE user_id = ?', [userId]);
+  if (exist[0]) return res.redirect('/seller');
+
+  await pool.query(
+    'INSERT INTO shops (user_id, shop_name, slug, description, pickup_address) VALUES (?, ?, ?, ?, ?)',
+    [userId, shop_name.trim(), slugify(shop_name) + '-' + uniqueSuffix(),
+     (description || '').trim() || null, (pickup_address || '').trim() || null]);
+
+  if (req.session.user.role === 'customer') {
+    await pool.query("UPDATE users SET role = 'seller' WHERE id = ?", [userId]);
+    req.session.user.role = 'seller';
+  }
+  res.redirect('/seller');
+});
+
+// ---------- Tong quan ----------
+app.get('/seller', requireSeller, async (req, res) => {
+  const shopId = req.shop.id;
+  const [[prod]] = await pool.query('SELECT COUNT(*) AS n FROM products WHERE shop_id = ?', [shopId]);
+  const [[ord]] = await pool.query(`
+    SELECT COALESCE(SUM(status = 'pending'), 0) AS pending,
+           COALESCE(SUM(status IN ('confirmed','shipping')), 0) AS processing,
+           COALESCE(SUM(CASE WHEN status = 'completed' THEN subtotal END), 0) AS revenue,
+           COALESCE(SUM(CASE WHEN status = 'completed' THEN commission_amount END), 0) AS commission
+    FROM suborders WHERE shop_id = ?`, [shopId]);
+  const [[pay]] = await pool.query(
+    "SELECT COALESCE(SUM(amount), 0) AS n FROM payouts WHERE shop_id = ? AND status = 'pending'", [shopId]);
+  res.render('seller/dashboard', {
+    stats: {
+      products: prod.n, pending: Number(ord.pending), processing: Number(ord.processing),
+      revenue: Number(ord.revenue), commission: Number(ord.commission), pendingPayout: Number(pay.n),
+    },
+  });
+});
+
+// ---------- San pham cua shop ----------
+app.get('/seller/products', requireSeller, requireApprovedShop, async (req, res) => {
+  const [products] = await pool.query(`
+    SELECT p.id, p.name, p.status, c.name AS category, COUNT(v.id) AS variant_count,
+           MIN(v.price) AS min_price, COALESCE(SUM(v.stock_quantity), 0) AS stock
+    FROM products p
+    JOIN categories c ON c.id = p.category_id
+    LEFT JOIN product_variants v ON v.product_id = p.id
+    WHERE p.shop_id = ?
+    GROUP BY p.id, p.name, p.status, c.name
+    ORDER BY p.created_at DESC`, [req.shop.id]);
+  res.render('seller/products', { products });
+});
+
+async function renderProductNew(res, error, form = {}) {
+  const [categories] = await pool.query('SELECT id, name FROM categories ORDER BY name');
+  res.render('seller/product-new', { categories, error, form });
+}
+
+app.get('/seller/products/new', requireSeller, requireApprovedShop, async (req, res) => {
+  await renderProductNew(res, null);
+});
+
+app.post('/seller/products', requireSeller, requireApprovedShop, async (req, res) => {
+  const { name, category_id, brand, description, option, sku } = req.body;
+  const price = parseInt(req.body.price);
+  const stock = parseInt(req.body.stock_quantity);
+
+  if (!name || !name.trim()) return renderProductNew(res, 'Vui lòng nhập tên sản phẩm.', req.body);
+  if (!price || price < 1) return renderProductNew(res, 'Giá bán phải lớn hơn 0.', req.body);
+  if (isNaN(stock) || stock < 0) return renderProductNew(res, 'Số lượng tồn kho không hợp lệ.', req.body);
+  const [[cat]] = await pool.query('SELECT id FROM categories WHERE id = ?', [Number(category_id)]);
+  if (!cat) return renderProductNew(res, 'Vui lòng chọn danh mục.', req.body);
+
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [pr] = await conn.query(
+      `INSERT INTO products (shop_id, category_id, name, slug, description, brand, base_price)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [req.shop.id, cat.id, name.trim(), slugify(name) + '-' + uniqueSuffix(),
+       (description || '').trim() || null, (brand || '').trim() || null, price]);
+    const finalSku = (sku || '').trim() || `S${req.shop.id}-${uniqueSuffix().toUpperCase()}`;
+    const attrs = (option || '').trim() ? JSON.stringify({ option: option.trim() }) : null;
+    await conn.query(
+      'INSERT INTO product_variants (product_id, sku, attributes, price, stock_quantity) VALUES (?, ?, ?, ?, ?)',
+      [pr.insertId, finalSku, attrs, price, stock]);
+    await conn.commit();
+    res.redirect('/seller/products/' + pr.insertId);
+  } catch (err) {
+    await conn.rollback();
+    if (err.code === 'ER_DUP_ENTRY') return renderProductNew(res, 'Mã SKU đã tồn tại, vui lòng chọn mã khác.', req.body);
+    throw err;
+  } finally {
+    conn.release();
+  }
+});
+
+// ---------- Quan ly 1 san pham + cac phien ban ----------
+app.get('/seller/products/:id', requireSeller, requireApprovedShop, async (req, res) => {
+  const [[product]] = await pool.query(`
+    SELECT p.*, c.name AS category FROM products p JOIN categories c ON c.id = p.category_id
+    WHERE p.id = ? AND p.shop_id = ?`, [Number(req.params.id), req.shop.id]);
+  if (!product) return res.status(404).send('Không tìm thấy sản phẩm.');
+  const [variants] = await pool.query(
+    'SELECT * FROM product_variants WHERE product_id = ? ORDER BY id', [product.id]);
+  res.render('seller/product', { product, variants, error: req.query.error || null });
+});
+
+app.post('/seller/products/:id/status', requireSeller, requireApprovedShop, async (req, res) => {
+  await pool.query(
+    `UPDATE products SET status = IF(status = 'active', 'hidden', 'active')
+     WHERE id = ? AND shop_id = ? AND status IN ('active','hidden')`,
+    [Number(req.params.id), req.shop.id]);
+  res.redirect('/seller/products/' + Number(req.params.id));
+});
+
+app.post('/seller/products/:id/variants', requireSeller, requireApprovedShop, async (req, res) => {
+  const productId = Number(req.params.id);
+  const back = (msg) => res.redirect(`/seller/products/${productId}?error=${encodeURIComponent(msg)}`);
+  const [[product]] = await pool.query(
+    'SELECT id FROM products WHERE id = ? AND shop_id = ?', [productId, req.shop.id]);
+  if (!product) return res.status(404).send('Không tìm thấy sản phẩm.');
+
+  const price = parseInt(req.body.price);
+  const stock = parseInt(req.body.stock_quantity);
+  if (!price || price < 1) return back('Giá bán phải lớn hơn 0.');
+  if (isNaN(stock) || stock < 0) return back('Số lượng tồn kho không hợp lệ.');
+
+  const sku = (req.body.sku || '').trim() || `S${req.shop.id}-${uniqueSuffix().toUpperCase()}`;
+  const attrs = (req.body.option || '').trim() ? JSON.stringify({ option: req.body.option.trim() }) : null;
+  try {
+    await pool.query(
+      'INSERT INTO product_variants (product_id, sku, attributes, price, stock_quantity) VALUES (?, ?, ?, ?, ?)',
+      [productId, sku, attrs, price, stock]);
+    res.redirect('/seller/products/' + productId);
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') return back('Mã SKU đã tồn tại.');
+    throw err;
+  }
+});
+
+app.post('/seller/variants/:id', requireSeller, requireApprovedShop, async (req, res) => {
+  const price = parseInt(req.body.price);
+  const stock = parseInt(req.body.stock_quantity);
+  if (price >= 1 && stock >= 0) {
+    await pool.query(
+      `UPDATE product_variants v JOIN products p ON p.id = v.product_id
+       SET v.price = ?, v.stock_quantity = ? WHERE v.id = ? AND p.shop_id = ?`,
+      [price, stock, Number(req.params.id), req.shop.id]);
+  }
+  res.redirect(req.get('Referer') || '/seller/products');
+});
+
+// ---------- Don hang (suborders) cua shop ----------
+app.get('/seller/orders', requireSeller, requireApprovedShop, async (req, res) => {
+  const valid = ['pending', 'confirmed', 'shipping', 'completed', 'cancelled'];
+  const filter = valid.includes(req.query.status) ? req.query.status : '';
+  const params = [req.shop.id];
+  let where = 'so.shop_id = ?';
+  if (filter) { where += ' AND so.status = ?'; params.push(filter); }
+
+  const [subs] = await pool.query(`
+    SELECT so.id, so.status, so.subtotal, so.commission_amount, so.created_at, o.order_code,
+           a.recipient_name, a.phone, a.street, a.ward, a.district, a.province,
+           pay.method, sh.carrier, sh.tracking_number
+    FROM suborders so
+    JOIN orders o ON o.id = so.order_id
+    JOIN addresses a ON a.id = o.address_id
+    LEFT JOIN payments pay ON pay.order_id = o.id
+    LEFT JOIN shipments sh ON sh.suborder_id = so.id
+    WHERE ${where} ORDER BY so.created_at DESC`, params);
+
+  if (subs.length) {
+    const [items] = await pool.query(
+      'SELECT * FROM order_items WHERE suborder_id IN (?)', [subs.map((s) => s.id)]);
+    subs.forEach((s) => { s.items = items.filter((i) => i.suborder_id === s.id); });
+  }
+  res.render('seller/orders', { subs, filter, error: req.query.error || null });
+});
+
+app.post('/seller/orders/:id/:action', requireSeller, requireApprovedShop, async (req, res) => {
+  const id = Number(req.params.id);
+  const { action } = req.params;
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [rows] = await conn.query(
+      'SELECT * FROM suborders WHERE id = ? AND shop_id = ? FOR UPDATE', [id, req.shop.id]);
+    const so = rows[0];
+    if (!so) throw new UserError('Không tìm thấy đơn hàng.');
+    const need = (...allowed) => {
+      if (!allowed.includes(so.status)) throw new UserError('Trạng thái đơn hàng không cho phép thao tác này.');
+    };
+
+    if (action === 'confirm') {
+      need('pending');
+      await conn.query("UPDATE suborders SET status = 'confirmed' WHERE id = ?", [id]);
+    } else if (action === 'ship') {
+      need('confirmed');
+      const carrier = (req.body.carrier || '').trim();
+      const tracking = (req.body.tracking_number || '').trim();
+      if (!carrier) throw new UserError('Vui lòng nhập đơn vị vận chuyển.');
+      await conn.query("UPDATE suborders SET status = 'shipping' WHERE id = ?", [id]);
+      await conn.query(
+        `INSERT INTO shipments (suborder_id, carrier, tracking_number, status)
+         VALUES (?, ?, ?, 'in_transit') AS new
+         ON DUPLICATE KEY UPDATE carrier = new.carrier, tracking_number = new.tracking_number, status = 'in_transit'`,
+        [id, carrier, tracking || null]);
+    } else if (action === 'complete') {
+      need('shipping');
+      await conn.query("UPDATE suborders SET status = 'completed' WHERE id = ?", [id]);
+      await conn.query("UPDATE shipments SET status = 'delivered' WHERE suborder_id = ?", [id]);
+      await conn.query(
+        'INSERT IGNORE INTO payouts (shop_id, suborder_id, amount) VALUES (?, ?, ?)',
+        [so.shop_id, id, Number(so.subtotal) - Number(so.commission_amount)]);
+    } else if (action === 'cancel') {
+      need('pending', 'confirmed');
+      await conn.query(
+        `UPDATE product_variants v JOIN order_items oi ON oi.variant_id = v.id
+         SET v.stock_quantity = v.stock_quantity + oi.quantity WHERE oi.suborder_id = ?`, [id]);
+      await conn.query("UPDATE suborders SET status = 'cancelled' WHERE id = ?", [id]);
+    } else {
+      throw new UserError('Thao tác không hợp lệ.');
+    }
+    await conn.commit();
+    res.redirect('/seller/orders');
+  } catch (err) {
+    await conn.rollback();
+    if (err instanceof UserError) return res.redirect('/seller/orders?error=' + encodeURIComponent(err.message));
+    throw err;
+  } finally {
+    conn.release();
+  }
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server chay tai http://localhost:${PORT}`));

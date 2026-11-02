@@ -1,0 +1,55 @@
+<%- include('../partials/head', { title: 'Thêm sản phẩm' }) %>
+<div class="container" style="max-width: 640px;">
+  <a href="/seller/products" class="text-decoration-none">&larr; Sản phẩm của shop</a>
+  <div class="card shadow-sm mt-2"><div class="card-body p-4">
+    <h4 class="mb-3">Thêm sản phẩm</h4>
+    <% if (error) { %><div class="alert alert-danger py-2"><%= error %></div><% } %>
+    <form method="POST" action="/seller/products">
+      <div class="mb-3">
+        <label class="form-label">Tên sản phẩm</label>
+        <input name="name" class="form-control" value="<%= form.name || '' %>" required>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Danh mục</label>
+          <select name="category_id" class="form-select" required>
+            <option value="">-- Chọn danh mục --</option>
+            <% categories.forEach(c => { %>
+              <option value="<%= c.id %>" <%= form.category_id == c.id ? 'selected' : '' %>><%= c.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Thương hiệu</label>
+          <input name="brand" class="form-control" value="<%= form.brand || '' %>">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Mô tả</label>
+        <textarea name="description" class="form-control" rows="3"><%= form.description || '' %></textarea>
+      </div>
+
+      <h6 class="mt-4">Phiên bản đầu tiên</h6>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Tên phiên bản <small class="text-muted">(VD: Đen / M, 20W)</small></label>
+          <input name="option" class="form-control" value="<%= form.option || '' %>">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Mã SKU <small class="text-muted">(bỏ trống để tự tạo)</small></label>
+          <input name="sku" class="form-control" value="<%= form.sku || '' %>">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Giá bán (đ)</label>
+          <input type="number" name="price" min="1" class="form-control" value="<%= form.price || '' %>" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Số lượng tồn kho</label>
+          <input type="number" name="stock_quantity" min="0" class="form-control" value="<%= form.stock_quantity || '' %>" required>
+        </div>
+      </div>
+      <button class="btn btn-primary w-100">Lưu sản phẩm</button>
+    </form>
+  </div></div>
+</div>
+<%- include('../partials/foot') %>

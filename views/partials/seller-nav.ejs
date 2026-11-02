@@ -1,0 +1,5 @@
+<ul class="nav nav-pills mb-3">
+  <% [['dashboard', '/seller', 'Tổng quan'], ['products', '/seller/products', 'Sản phẩm'], ['orders', '/seller/orders', 'Đơn hàng']].forEach(t => { %>
+    <li class="nav-item"><a class="nav-link <%= active === t[0] ? 'active' : '' %>" href="<%= t[1] %>"><%= t[2] %></a></li>
+  <% }) %>
+</ul>

@@ -1,0 +1,35 @@
+<%- include('../partials/head', { title: 'Kênh người bán' }) %>
+<div class="container" style="max-width: 1000px;">
+  <h4 class="mb-3">
+    <%= shop.shop_name %>
+    <span class="badge text-bg-<%= shop.status === 'approved' ? 'success' : (shop.status === 'pending' ? 'warning' : 'danger') %> fs-6">
+      <%= shop.status === 'approved' ? 'Đã duyệt' : (shop.status === 'pending' ? 'Chờ duyệt' : 'Bị khóa') %>
+    </span>
+  </h4>
+  <%- include('../partials/seller-nav', { active: 'dashboard' }) %>
+
+  <% if (shop.status === 'pending') { %>
+    <div class="alert alert-warning">Shop đang chờ quản trị viên duyệt. Sau khi được duyệt bạn mới có thể thêm sản phẩm và nhận đơn.</div>
+  <% } else if (shop.status === 'suspended') { %>
+    <div class="alert alert-danger">Shop đang bị tạm khóa. Vui lòng liên hệ quản trị viên.</div>
+  <% } %>
+
+  <div class="row g-3">
+    <% [
+      ['Sản phẩm', stats.products, 'text-dark'],
+      ['Đơn chờ xác nhận', stats.pending, 'text-warning'],
+      ['Đơn đang xử lý', stats.processing, 'text-primary'],
+      ['Doanh thu (đơn hoàn thành)', vnd(stats.revenue), 'text-success'],
+      ['Hoa hồng sàn đã thu', vnd(stats.commission), 'text-secondary'],
+      ['Chờ sàn thanh toán cho bạn', vnd(stats.pendingPayout), 'text-danger'],
+    ].forEach(c => { %>
+      <div class="col-6 col-md-4">
+        <div class="card shadow-sm h-100"><div class="card-body">
+          <div class="text-muted small"><%= c[0] %></div>
+          <div class="fs-4 fw-bold <%= c[2] %>"><%= c[1] %></div>
+        </div></div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

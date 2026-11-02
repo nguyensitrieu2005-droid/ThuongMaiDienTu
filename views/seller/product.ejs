@@ -1,0 +1,51 @@
+<%- include('../partials/head', { title: product.name }) %>
+<div class="container" style="max-width: 900px;">
+  <a href="/seller/products" class="text-decoration-none">&larr; Sản phẩm của shop</a>
+  <div class="d-flex justify-content-between align-items-center mt-2 mb-3">
+    <div>
+      <h4 class="mb-0"><%= product.name %></h4>
+      <small class="text-muted"><%= product.category %> ·
+        <span class="badge text-bg-<%= product.status === 'active' ? 'success' : 'secondary' %>"><%= productStatus[product.status] %></span>
+      </small>
+    </div>
+    <% if (product.status !== 'discontinued') { %>
+      <form method="POST" action="/seller/products/<%= product.id %>/status" class="m-0">
+        <button class="btn btn-sm btn-outline-secondary"><%= product.status === 'active' ? 'Ẩn sản phẩm' : 'Hiển thị lại' %></button>
+      </form>
+    <% } %>
+  </div>
+  <% if (error) { %><div class="alert alert-danger py-2"><%= error %></div><% } %>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-white fw-bold">Các phiên bản</div>
+    <ul class="list-group list-group-flush">
+      <% variants.forEach(v => { %>
+        <li class="list-group-item">
+          <form method="POST" action="/seller/variants/<%= v.id %>" class="row g-2 align-items-center">
+            <div class="col-md-4">
+              <div class="fw-semibold"><%= Object.values(v.attributes || {}).join(' / ') || 'Mặc định' %></div>
+              <div class="small text-muted">SKU: <%= v.sku %></div>
+            </div>
+            <div class="col-md-3"><input type="number" name="price" min="1" value="<%= Math.round(v.price) %>" class="form-control form-control-sm" title="Giá bán"></div>
+            <div class="col-md-3"><input type="number" name="stock_quantity" min="0" value="<%= v.stock_quantity %>" class="form-control form-control-sm" title="Tồn kho"></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-outline-primary w-100">Lưu</button></div>
+          </form>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-white fw-bold">Thêm phiên bản mới</div>
+    <div class="card-body">
+      <form method="POST" action="/seller/products/<%= product.id %>/variants" class="row g-2">
+        <div class="col-md-4"><input name="option" class="form-control" placeholder="Tên phiên bản (VD: Trắng / L)"></div>
+        <div class="col-md-3"><input name="sku" class="form-control" placeholder="SKU (tự tạo nếu trống)"></div>
+        <div class="col-md-2"><input type="number" name="price" min="1" class="form-control" placeholder="Giá" required></div>
+        <div class="col-md-2"><input type="number" name="stock_quantity" min="0" class="form-control" placeholder="Tồn kho" required></div>
+        <div class="col-md-1"><button class="btn btn-primary w-100">+</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,61 @@
+<%- include('../partials/head', { title: 'Đơn hàng của shop' }) %>
+<div class="container" style="max-width: 1000px;">
+  <h4 class="mb-3"><%= shop.shop_name %></h4>
+  <%- include('../partials/seller-nav', { active: 'orders' }) %>
+  <% if (error) { %><div class="alert alert-danger py-2"><%= error %></div><% } %>
+
+  <div class="mb-3 d-flex flex-wrap gap-1">
+    <a href="/seller/orders" class="btn btn-sm <%= !filter ? 'btn-primary' : 'btn-outline-primary' %>">Tất cả</a>
+    <% Object.entries(suborderStatus).forEach(([k, label]) => { %>
+      <a href="/seller/orders?status=<%= k %>" class="btn btn-sm <%= filter === k ? 'btn-primary' : 'btn-outline-primary' %>"><%= label %></a>
+    <% }) %>
+  </div>
+
+  <% if (!subs.length) { %><div class="alert alert-secondary">Không có đơn hàng nào.</div><% } %>
+
+  <% subs.forEach(s => { %>
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span>Đơn <strong><%= s.order_code %></strong>
+          <small class="text-muted ms-2"><%= new Date(s.created_at).toLocaleString('vi-VN') %></small></span>
+        <span class="badge text-bg-<%= statusBadge[s.status] %>"><%= suborderStatus[s.status] %></span>
+      </div>
+      <div class="card-body">
+        <div class="small mb-2">
+          Giao đến: <strong><%= s.recipient_name %></strong> · <%= s.phone %><br>
+          <span class="text-muted"><%= s.street %>, <%= s.ward %>, <%= s.district %>, <%= s.province %></span><br>
+          Thanh toán: <%= paymentMethod[s.method] || '' %>
+          <% if (s.carrier) { %><br>Vận chuyển: <%= s.carrier %><%= s.tracking_number ? ' · ' + s.tracking_number : '' %><% } %>
+        </div>
+        <ul class="list-group list-group-flush mb-2">
+          <% s.items.forEach(i => { %>
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span><%= i.product_name_snapshot %> × <%= i.quantity %></span><span><%= vnd(i.line_total) %></span>
+            </li>
+          <% }) %>
+        </ul>
+        <div class="small text-end mb-3">
+          Tiền hàng: <%= vnd(s.subtotal) %> · Hoa hồng sàn: -<%= vnd(s.commission_amount) %> ·
+          <strong>Bạn nhận: <%= vnd(Number(s.subtotal) - Number(s.commission_amount)) %></strong>
+        </div>
+
+        <% if (s.status === 'pending') { %>
+          <div class="d-flex gap-2">
+            <form method="POST" action="/seller/orders/<%= s.id %>/confirm"><button class="btn btn-sm btn-primary">Xác nhận đơn</button></form>
+            <form method="POST" action="/seller/orders/<%= s.id %>/cancel" onsubmit="return confirm('Hủy đơn này? Hàng sẽ được hoàn lại kho.')"><button class="btn btn-sm btn-outline-danger">Hủy đơn</button></form>
+          </div>
+        <% } else if (s.status === 'confirmed') { %>
+          <form method="POST" action="/seller/orders/<%= s.id %>/ship" class="d-flex gap-2 flex-wrap mb-2">
+            <input name="carrier" class="form-control form-control-sm" style="width: 180px;" placeholder="Đơn vị vận chuyển" required>
+            <input name="tracking_number" class="form-control form-control-sm" style="width: 180px;" placeholder="Mã vận đơn">
+            <button class="btn btn-sm btn-primary">Giao cho vận chuyển</button>
+          </form>
+          <form method="POST" action="/seller/orders/<%= s.id %>/cancel" onsubmit="return confirm('Hủy đơn này? Hàng sẽ được hoàn lại kho.')"><button class="btn btn-sm btn-outline-danger">Hủy đơn</button></form>
+        <% } else if (s.status === 'shipping') { %>
+          <form method="POST" action="/seller/orders/<%= s.id %>/complete"><button class="btn btn-sm btn-success">Đã giao thành công</button></form>
+        <% } %>
+      </div>
+    </div>
+  <% }) %>
+</div>
+<%- include('../partials/foot') %>
