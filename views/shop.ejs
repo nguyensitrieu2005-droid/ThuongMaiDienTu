@@ -1,27 +1,27 @@
-<%- include('partials/head', { title: shop.shop_name }) %>
-<div class="container">
-  <div class="card shadow-sm mb-4">
-    <div class="card-body p-4 d-flex align-items-center gap-3 flex-wrap">
-            <div class="d-flex align-items-center justify-content-center text-white fw-bold rounded-circle <%= placeClass(shop.id) %>"
-           style="width: 72px; height: 72px; font-size: 2rem;">
-        <%= shop.shop_name.charAt(0).toUpperCase() %>
-      </div>
-      <div>
-        <h4 class="mb-1"><%= shop.shop_name %></h4>
-        <div class="small text-muted">
-          <%= products.length %> sản phẩm ·
-          <% if (Number(rv.n) > 0) { %><span class="text-warning"><%= stars(rv.avg) %></span> <%= rv.avg %> (<%= rv.n %> đánh giá)<% } else { %>Chưa có đánh giá<% } %>
-          · Tham gia <%= new Date(shop.created_at).toLocaleDateString('vi-VN') %>
-        </div>
-        <% if (shop.description) { %><div class="mt-2"><%= shop.description %></div><% } %>
-      </div>
+<%- include('partials/head', { title: shop.shop_name + ' | Marketplace' }) %>
+<div class="sp-container sp-page">
+  <div class="sp-crumb"><a href="/">Trang chủ</a><i class="bi bi-chevron-right"></i><span class="text-dark"><%= shop.shop_name %></span></div>
+
+  <div class="sp-shophero mb-3">
+    <div class="av <%= placeClass(shop.id) %>"><%= initial(shop.shop_name) %></div>
+    <div>
+      <h1 class="fs-4 fw-bold mb-1"><%= shop.shop_name %></h1>
+      <div style="opacity: .8; max-width: 480px;"><%= shop.description || 'Chào mừng bạn đến với cửa hàng của chúng tôi.' %></div>
+    </div>
+    <div class="stats">
+      <div><div class="n"><%= products.length %></div><div class="l">Sản phẩm</div></div>
+      <div><div class="n"><%= Number(rv.n) > 0 ? rv.avg + '/5' : '-' %></div><div class="l">Đánh giá (<%= rv.n %>)</div></div>
+      <div><div class="n"><%= new Date(shop.created_at).toLocaleDateString('vi-VN') %></div><div class="l">Tham gia</div></div>
     </div>
   </div>
 
-  <h5 class="mb-3">Sản phẩm của shop</h5>
-  <div class="row g-3 mb-5">
-    <% products.forEach(p => { %><%- include('partials/card', { p }) %><% }) %>
-    <% if (!products.length) { %><p class="text-muted">Shop chưa có sản phẩm nào.</p><% } %>
-  </div>
+  <div class="sp-tabhead">Tất cả sản phẩm</div>
+  <% if (!products.length) { %>
+    <div class="sp-box sp-empty"><i class="bi bi-box-seam"></i>Cửa hàng chưa có sản phẩm nào.</div>
+  <% } else { %>
+    <div class="sp-grid">
+      <% products.forEach(p => { %><%- include('partials/card', { p }) %><% }) %>
+    </div>
+  <% } %>
 </div>
 <%- include('partials/foot') %>

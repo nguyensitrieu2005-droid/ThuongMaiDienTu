@@ -1,0 +1,108 @@
+<%- include('../partials/panel-start', { panel: 'admin', active: 'payouts', title: 'Thanh toán cho shop', subtitle: 'Tiền giữa sàn và cửa hàng sau khi đơn hàng hoàn thành' }) %>
+<%
+  const isCollect = direction === 'collect';
+  const dirQ = isCollect ? 'dir=collect' : '';
+  const url = (st) => '/admin/payouts' + ((dirQ || st) ? '?' + [dirQ, st ? 'status=' + st : ''].filter(Boolean).join('&') : '');
+  const word = isCollect ? 'Đã thu' : 'Đã trả';
+%>
+<div class="seg mb-3">
+  <a href="/admin/payouts" class="<%= !isCollect ? 'active' : '' %>"><i class="bi bi-arrow-up-right"></i> Sàn trả cho shop</a>
+  <a href="/admin/payouts?dir=collect" class="<%= isCollect ? 'active' : '' %>"><i class="bi bi-arrow-down-left"></i> Shop nộp hoa hồng cho sàn</a>
+</div>
+
+<div class="alert alert-info d-flex gap-2 small">
+  <i class="bi bi-info-circle fs-5"></i>
+  <div>
+    <% if (!isCollect) { %>
+      <strong>Sàn trả cho shop:</strong> với đơn khách trả tiền cho sàn (ví dụ thanh toán khi nhận hàng), sau khi shop giao thành công sàn giữ lại hoa hồng và phải chuyển phần còn lại (tiền hàng trừ hoa hồng) cho shop.
+      Sau khi bạn <strong>đã chuyển tiền thật</strong>, bấm <em>Đã trả</em> để ghi nhận.
+    <% } else { %>
+      <strong>Shop nộp hoa hồng:</strong> với đơn khách <strong>chuyển khoản QR thẳng vào tài khoản của shop</strong>, shop đã giữ toàn bộ tiền nên phải nộp lại phần hoa hồng cho sàn.
+      Sau khi <strong>đã nhận được tiền</strong> từ shop, bấm <em>Đã thu</em> để ghi nhận.
+    <% } %>
+  </div>
+</div>
+
+<div class="pcard mb-3">
+  <div class="pcard-head"><%= isCollect ? 'Hoa hồng các shop còn nợ sàn' : 'Sàn đang nợ các shop' %> <span class="pill pill-<%= owed.length ? 'warning' : 'secondary' %>"><%= owed.length %> cửa hàng</span></div>
+  <% if (!owed.length) { %>
+    <div class="empty"><i class="bi bi-check2-circle"></i>Không có khoản nào đang chờ xử lý</div>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-modern">
+        <thead><tr><th>Cửa hàng</th><th class="text-end">Số khoản</th><th class="text-end">Tổng tiền</th><th class="text-end"></th></tr></thead>
+        <tbody>
+          <% owed.forEach(o => { %>
+            <tr>
+              <td><div class="d-flex align-items-center gap-3"><span class="avatar avatar-sm <%= placeClass(o.id) %>"><%= initial(o.shop_name) %></span><span class="fw-semibold"><%= o.shop_name %></span></div></td>
+              <td class="text-end"><%= o.n %></td>
+              <td class="text-end fw-bold text-danger"><%= vnd(o.total) %></td>
+              <td class="text-end">
+                <form method="POST" action="/admin/payouts/shop/<%= o.id %>/pay-all" class="m-0" data-confirm="<%= isCollect ? 'Đánh dấu đã thu toàn bộ hoa hồng của shop này?' : 'Đánh dấu đã trả toàn bộ cho shop này? Hãy chắc chắn bạn đã chuyển tiền.' %>" data-confirm-label="<%= word %> tất cả">
+                  <input type="hidden" name="dir" value="<%= direction %>">
+                  <button class="btn btn-sm btn-success"><i class="bi bi-check2-all"></i> <%= word %> tất cả</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<div class="seg mb-3">
+  <a href="<%= url('') %>" class="<%= !filter ? 'active' : '' %>">Tất cả</a>
+  <a href="<%= url('pending') %>" class="<%= filter === 'pending' ? 'active' : '' %>">Chờ xử lý</a>
+  <a href="<%= url('paid') %>" class="<%= filter === 'paid' ? 'active' : '' %>"><%= word %></a>
+</div>
+
+<div class="pcard mb-4">
+  <% if (!payouts.length) { %>
+    <div class="empty"><i class="bi bi-cash-coin"></i>Chưa có khoản nào</div>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-modern">
+        <thead><tr><th>Mã đơn</th><th>Cửa hàng</th><th class="text-end">Số tiền</th><th>Trạng thái</th><th>Ngày</th><th class="text-end"></th></tr></thead>
+        <tbody>
+          <% payouts.forEach(p => { %>
+            <tr>
+              <td><a href="/admin/orders/<%= p.order_id %>" class="lnk"><%= p.order_code %></a></td>
+              <td><%= p.shop_name %></td>
+              <td class="text-end fw-semibold"><%= vnd(p.amount) %></td>
+              <td><span class="pill pill-<%= p.status === 'paid' ? 'success' : 'warning' %>"><%= p.status === 'paid' ? word : 'Chờ xử lý' %></span></td>
+              <td class="small text-muted"><%= new Date(p.paid_at || p.created_at).toLocaleDateString('vi-VN') %></td>
+              <td class="text-end">
+                <% if (p.status === 'pending') { %>
+                  <form method="POST" action="/admin/payouts/<%= p.id %>/pay" class="m-0">
+                    <input type="hidden" name="dir" value="<%= direction %>">
+                    <button class="btn btn-sm btn-outline-success"><%= word %></button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<div class="pcard mb-4">
+  <div class="pcard-head"><span><i class="bi bi-qr-code me-1"></i> Tự động xác nhận chuyển khoản QR</span>
+    <span class="pill pill-<%= webhook.enabled ? 'success' : 'warning' %>"><%= webhook.enabled ? 'Đã bật' : 'Chưa bật' %></span></div>
+  <div class="pcard-body small">
+    <p class="mb-2">Website không tự thấy được số dư ngân hàng. Để hệ thống <strong>tự báo "Thanh toán thành công"</strong> khi cửa hàng nhận tiền, cần dùng một dịch vụ báo biến động số dư (SePay, Casso, payOS...) gọi về địa chỉ dưới đây mỗi khi có tiền vào tài khoản của cửa hàng:</p>
+    <div class="input-group input-group-sm mb-3" style="max-width: 560px;">
+      <span class="input-group-text">POST</span>
+      <input class="form-control" value="<%= webhook.url %>" readonly onclick="this.select()">
+    </div>
+    <ol class="ps-3 mb-2">
+      <li>Trong file <code>.env</code>, đặt <code>BANK_WEBHOOK_SECRET=một-chuỗi-bí-mật-dài</code> rồi khởi động lại server<%= webhook.enabled ? ' (hiện đã đặt)' : ' (hiện chưa đặt nên webhook đang tắt)' %>.</li>
+      <li>Ở dịch vụ báo biến động, liên kết tài khoản của cửa hàng, thêm webhook với địa chỉ trên và khóa xác thực là chuỗi bí mật đó.</li>
+      <li>Địa chỉ phải truy cập được từ internet (website đã đưa lên mạng, hoặc dùng ngrok khi chạy thử). Địa chỉ <code>localhost</code> thì dịch vụ bên ngoài không gọi được.</li>
+    </ol>
+    <div class="text-muted">Khi chưa kết nối, người bán vẫn bấm <em>Đã nhận tiền</em> ở trang Đơn hàng, hoặc bạn ghi nhận trong chi tiết đơn. Chạy thử không cần ngân hàng: <code>node scripts/simulate-bank-webhook.js MP00000001</code>.</div>
+  </div>
+</div>
+<%- include('../partials/panel-end') %>

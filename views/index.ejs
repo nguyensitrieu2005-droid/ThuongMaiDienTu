@@ -1,62 +1,140 @@
-<%- include('partials/head', { title: 'Marketplace - Mua sắm trực tuyến' }) %>
-<div class="container">
+<%- include('partials/head', { title: (q ? q + ' - ' : '') + 'Marketplace - Mua sắm trực tuyến' }) %>
+<%
+  const showHome = !filtering && page === 1;
+  const curCat = navCategories.find(c => c.slug === cat);
+  const link = (over) => {
+    const p = Object.assign({ q: q, cat: cat, min: min || '', max: max || '', sort: sort === 'new' ? '' : sort }, over);
+    const parts = [];
+    Object.keys(p).forEach((k) => { const v = p[k]; if (v === '' || v === null || v === undefined) return; parts.push(k + '=' + encodeURIComponent(v)); });
+    return '/' + (parts.length ? '?' + parts.join('&') : '');
+  };
+  const slides = [
+    ['sp-g1', 'Mua sắm từ nhiều cửa hàng', 'Chọn hàng của nhiều shop trong một giỏ, thanh toán một lần. Mỗi shop giao riêng cho bạn.', 'Mua ngay', '#spPicks', 'bi-bag-heart'],
+    ['sp-g2', 'Cửa hàng uy tín, đánh giá thật', 'Chỉ người đã nhận hàng mới có thể đánh giá sản phẩm.', 'Xem đánh giá cao', '/?sort=rating', 'bi-patch-check'],
+    ['sp-g3', 'Mở cửa hàng của bạn', 'Đăng ký bán hàng cùng Marketplace và quản lý đơn hàng dễ dàng.', 'Bắt đầu bán', '/seller/register', 'bi-shop-window'],
+  ];
+  const services = [['bi-bag-check', 'Một giỏ hàng, nhiều cửa hàng'], ['bi-cash-coin', 'COD hoặc chuyển khoản'], ['bi-chat-heart', 'Đánh giá từ người đã mua'], ['bi-truck', 'Theo dõi từng đơn của shop']];
+%>
+<div class="sp-container sp-page">
 
-  <% if (!q && !cat && !min && !max && page === 1) { %>
-    <div class="p-4 p-md-5 mb-4 text-white rounded-3" style="background: linear-gradient(135deg, #0d6efd, #6f42c1);">
-      <h2 class="fw-bold">Mua sắm từ nhiều shop uy tín</h2>
-      <p class="mb-0">Chọn hàng của nhiều shop trong một giỏ, thanh toán một lần. Mỗi shop giao riêng cho bạn.</p>
+<% if (showHome) { %>
+  <div class="sp-hero mb-3">
+    <div id="spHero" class="carousel slide" data-bs-ride="carousel" data-bs-interval="4500">
+      <div class="carousel-indicators">
+        <% slides.forEach((s, i) => { %><button type="button" data-bs-target="#spHero" data-bs-slide-to="<%= i %>" class="<%= i === 0 ? 'active' : '' %>" aria-label="Banner <%= i + 1 %>"></button><% }) %>
+      </div>
+      <div class="carousel-inner">
+        <% slides.forEach((s, i) => { %>
+          <div class="carousel-item <%= i === 0 ? 'active' : '' %>">
+            <div class="sp-slide <%= s[0] %>">
+              <h2><%= s[1] %></h2><p><%= s[2] %></p>
+              <a href="<%= s[4] %>" class="btn-w"><%= s[3] %></a>
+              <i class="bi <%= s[5] %> deco"></i>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+    <div class="sp-side-banners">
+      <a href="/?sort=sold" class="sp-slide sp-g4"><h3>Bán chạy nhất</h3><p>Những sản phẩm được mua nhiều</p></a>
+      <a href="/?sort=new" class="sp-slide sp-g2"><h3>Hàng mới về</h3><p>Sản phẩm vừa được đăng bán</p></a>
+    </div>
+  </div>
+
+  <div class="sp-box sp-services mb-3">
+    <% services.forEach(s => { %><div class="sp-service"><i class="bi <%= s[0] %>"></i><span><%= s[1] %></span></div><% }) %>
+  </div>
+
+  <% if (navCategories.length) { %>
+    <div class="sp-box mb-3">
+      <div class="sp-box-head">Danh mục</div>
+      <div class="sp-cats">
+        <% navCategories.forEach(c => { %>
+          <a href="/?cat=<%= c.slug %>" class="sp-cat"><div class="ico"><i class="bi <%= categoryIcon(c.name) %>"></i></div><div class="name"><%= c.name %></div></a>
+        <% }) %>
+      </div>
     </div>
   <% } %>
 
-  <div class="mb-3 d-flex flex-wrap gap-2">
-    <a href="/" class="btn btn-sm <%= !cat ? 'btn-primary' : 'btn-outline-primary' %>">Tất cả</a>
-    <% navCategories.forEach(c => { %>
-      <a href="/?cat=<%= c.slug %>" class="btn btn-sm <%= cat === c.slug ? 'btn-primary' : 'btn-outline-primary' %>"><%= c.name %></a>
-    <% }) %>
-  </div>
-
-  <form method="GET" action="/" class="card card-body shadow-sm mb-3 py-2">
-    <input type="hidden" name="q" value="<%= q %>">
-    <input type="hidden" name="cat" value="<%= cat %>">
-    <div class="row g-2 align-items-center">
-      <div class="col-md-4 text-muted small">
-        <% if (q) { %>Kết quả cho "<strong><%= q %></strong>" · <% } %><%= total %> sản phẩm
+  <% if (bestSellers.length) { %>
+    <div class="sp-box mb-3">
+      <div class="sp-box-head primary">Sản phẩm bán chạy <a href="/?sort=sold" class="more">Xem tất cả <i class="bi bi-chevron-right"></i></a></div>
+      <div class="sp-scroll">
+        <% bestSellers.forEach(p => { %><%- include('partials/card', { p }) %><% }) %>
       </div>
-      <div class="col-6 col-md-2"><input type="number" name="min" min="0" class="form-control form-control-sm" placeholder="Giá từ" value="<%= min || '' %>"></div>
-      <div class="col-6 col-md-2"><input type="number" name="max" min="0" class="form-control form-control-sm" placeholder="Giá đến" value="<%= max || '' %>"></div>
-      <div class="col-8 col-md-3">
-        <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
-          <option value="new" <%= sort === 'new' ? 'selected' : '' %>>Mới nhất</option>
-          <option value="sold" <%= sort === 'sold' ? 'selected' : '' %>>Bán chạy</option>
-          <option value="rating" <%= sort === 'rating' ? 'selected' : '' %>>Đánh giá cao</option>
-          <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>>Giá thấp đến cao</option>
-          <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>>Giá cao đến thấp</option>
+    </div>
+  <% } %>
+<% } %>
+
+<% if (!filtering) { %>
+  <div class="sp-tabhead" id="spPicks">Gợi ý hôm nay</div>
+  <% if (!products.length) { %>
+    <div class="sp-box sp-empty"><i class="bi bi-bag-x"></i>Chưa có sản phẩm nào được bán.</div>
+  <% } else { %>
+    <div class="sp-grid">
+      <% products.forEach(p => { %><%- include('partials/card', { p }) %><% }) %>
+    </div>
+  <% } %>
+<% } else { %>
+  <div class="sp-crumb">
+    <a href="/">Trang chủ</a>
+    <% if (curCat) { %><i class="bi bi-chevron-right"></i><span class="text-dark"><%= curCat.name %></span><% } %>
+    <% if (q) { %><i class="bi bi-chevron-right"></i><span class="text-dark">Kết quả tìm kiếm cho "<%= q %>"</span><% } %>
+  </div>
+  <div class="sp-layout">
+    <aside class="sp-side">
+      <h6><i class="bi bi-list-ul"></i> Tất cả danh mục</h6>
+      <a href="<%= link({ cat: '' }) %>" class="cat <%= !cat ? 'active' : '' %>">Tất cả</a>
+      <% navCategories.forEach(c => { %>
+        <a href="<%= link({ cat: c.slug }) %>" class="cat <%= cat === c.slug ? 'active' : '' %>"><%= cat === c.slug ? '› ' : '' %><%= c.name %></a>
+      <% }) %>
+      <hr>
+      <h6><i class="bi bi-funnel"></i> Khoảng giá</h6>
+      <form method="GET" action="/">
+        <input type="hidden" name="q" value="<%= q %>"><input type="hidden" name="cat" value="<%= cat %>">
+        <% if (sort !== 'new') { %><input type="hidden" name="sort" value="<%= sort %>"><% } %>
+        <input type="number" name="min" min="0" value="<%= min || '' %>" class="form-control mb-2" placeholder="₫ TỪ">
+        <input type="number" name="max" min="0" value="<%= max || '' %>" class="form-control mb-2" placeholder="₫ ĐẾN">
+        <button class="sp-btn sp-btn-primary w-100" style="height: 34px;">Áp dụng</button>
+      </form>
+      <hr>
+      <a href="/" class="sp-btn sp-btn-outline w-100" style="height: 34px;">Xóa tất cả</a>
+    </aside>
+
+    <section>
+      <div class="sp-sort">
+        <span class="lbl">Sắp xếp theo</span>
+        <a href="<%= link({ sort: '' }) %>" class="<%= sort === 'new' ? 'active' : '' %>">Mới nhất</a>
+        <a href="<%= link({ sort: 'sold' }) %>" class="<%= sort === 'sold' ? 'active' : '' %>">Bán chạy</a>
+        <a href="<%= link({ sort: 'rating' }) %>" class="<%= sort === 'rating' ? 'active' : '' %>">Đánh giá cao</a>
+        <select class="form-select form-select-sm" style="width: auto; background-color: #fff;" onchange="location.href=this.value">
+          <option value="">Giá</option>
+          <option value="<%= link({ sort: 'price_asc' }) %>" <%= sort === 'price_asc' ? 'selected' : '' %>>Giá: Thấp đến Cao</option>
+          <option value="<%= link({ sort: 'price_desc' }) %>" <%= sort === 'price_desc' ? 'selected' : '' %>>Giá: Cao đến Thấp</option>
         </select>
+        <span class="ms-auto text-muted"><%= total %> sản phẩm</span>
       </div>
-      <div class="col-4 col-md-1"><button class="btn btn-sm btn-primary w-100">Lọc</button></div>
-    </div>
-  </form>
-
-  <div class="row g-3">
-    <% products.forEach(p => { %>
-      <%- include('partials/card', { p }) %>
-    <% }) %>
+      <% if (!products.length) { %>
+        <div class="sp-box sp-empty"><i class="bi bi-search"></i>Không tìm thấy sản phẩm phù hợp.<br><a href="/" class="sp-btn sp-btn-primary mt-3">Xem tất cả sản phẩm</a></div>
+      <% } else { %>
+        <div class="sp-grid five">
+          <% products.forEach(p => { %><%- include('partials/card', { p }) %><% }) %>
+        </div>
+      <% } %>
+    </section>
   </div>
+<% } %>
 
-  <% if (products.length === 0) { %>
-    <div class="alert alert-secondary mt-3">Không tìm thấy sản phẩm phù hợp. <a href="/">Xem tất cả sản phẩm</a></div>
-  <% } %>
-
-  <% if (totalPages > 1) { %>
-    <nav class="mt-4 mb-5">
-      <ul class="pagination justify-content-center">
-        <li class="page-item <%= page <= 1 ? 'disabled' : '' %>"><a class="page-link" href="<%= pageUrl(page - 1) %>">&laquo;</a></li>
-        <% for (let i = 1; i <= totalPages; i++) { %>
-          <li class="page-item <%= i === page ? 'active' : '' %>"><a class="page-link" href="<%= pageUrl(i) %>"><%= i %></a></li>
-        <% } %>
-        <li class="page-item <%= page >= totalPages ? 'disabled' : '' %>"><a class="page-link" href="<%= pageUrl(page + 1) %>">&raquo;</a></li>
-      </ul>
-    </nav>
-  <% } %>
+<% if (totalPages > 1) { %>
+  <nav class="sp-pager mt-4" aria-label="Phân trang">
+    <ul class="pagination justify-content-center">
+      <li class="page-item <%= page <= 1 ? 'disabled' : '' %>"><a class="page-link" href="<%= pageUrl(page - 1) %>"><i class="bi bi-chevron-left"></i></a></li>
+      <% for (let i = 1; i <= totalPages; i++) { %>
+        <li class="page-item <%= i === page ? 'active' : '' %>"><a class="page-link" href="<%= pageUrl(i) %>"><%= i %></a></li>
+      <% } %>
+      <li class="page-item <%= page >= totalPages ? 'disabled' : '' %>"><a class="page-link" href="<%= pageUrl(page + 1) %>"><i class="bi bi-chevron-right"></i></a></li>
+    </ul>
+  </nav>
+<% } %>
 </div>
 <%- include('partials/foot') %>

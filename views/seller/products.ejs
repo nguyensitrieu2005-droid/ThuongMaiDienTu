@@ -1,23 +1,28 @@
-<%- include('../partials/head', { title: 'Sản phẩm của shop' }) %>
-<div class="container" style="max-width: 1000px;">
-  <h4 class="mb-3"><%= shop.shop_name %></h4>
-  <%- include('../partials/seller-nav', { active: 'products' }) %>
-  <div class="text-end mb-2"><a href="/seller/products/new" class="btn btn-primary btn-sm">+ Thêm sản phẩm</a></div>
-
+<%- include('../partials/panel-start', { panel: 'seller', active: 'products', title: 'Sản phẩm', subtitle: 'Quản lý sản phẩm của cửa hàng. Sản phẩm mới cần admin duyệt trước khi hiển thị cho khách.', actions: '<a href="/seller/products/new" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Thêm sản phẩm</a>' }) %>
+<div class="pcard mb-4">
   <% if (!products.length) { %>
-    <div class="alert alert-secondary">Shop chưa có sản phẩm nào.</div>
+    <div class="empty"><i class="bi bi-box-seam"></i>Cửa hàng chưa có sản phẩm nào.<br><a href="/seller/products/new" class="btn btn-primary btn-sm mt-3">Thêm sản phẩm đầu tiên</a></div>
   <% } else { %>
-    <div class="card shadow-sm table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead><tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá từ</th><th>Tồn kho</th><th>Trạng thái</th></tr></thead>
+    <div class="table-responsive">
+      <table class="table table-modern">
+        <thead><tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá từ</th><th>Tồn kho</th><th>Admin duyệt</th><th>Hiển thị</th></tr></thead>
         <tbody>
           <% products.forEach(p => { %>
             <tr>
-              <td><a href="/seller/products/<%= p.id %>"><%= p.name %></a><div class="small text-muted"><%= p.variant_count %> phiên bản</div></td>
-              <td><%= p.category %></td>
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <% if (p.image_url) { %><img src="<%= p.image_url %>" alt="" class="thumb"><% } else { %><span class="thumb thumb-ph"><i class="bi bi-image"></i></span><% } %>
+                  <div><a href="/seller/products/<%= p.id %>" class="lnk"><%= p.name %></a><div class="small text-muted"><%= p.variant_count %> phiên bản</div></div>
+                </div>
+              </td>
+              <td><%= p.category %><% if (p.category_status !== 'approved') { %><div class="small text-warning">Danh mục <%= approvalLabel[p.category_status].toLowerCase() %></div><% } %></td>
               <td><%= p.min_price ? vnd(p.min_price) : '-' %></td>
               <td><%= p.stock %></td>
-              <td><span class="badge text-bg-<%= p.status === 'active' ? 'success' : 'secondary' %>"><%= productStatus[p.status] %></span></td>
+              <td>
+                <span class="pill pill-<%= approvalBadge[p.approval_status] %>"><%= approvalLabel[p.approval_status] %></span>
+                <% if (p.approval_status === 'rejected' && p.reject_reason) { %><div class="small text-danger mt-1"><%= p.reject_reason %></div><% } %>
+              </td>
+              <td><span class="pill pill-<%= p.status === 'active' ? 'success' : 'secondary' %>"><%= productStatus[p.status] %></span></td>
             </tr>
           <% }) %>
         </tbody>
@@ -25,4 +30,4 @@
     </div>
   <% } %>
 </div>
-<%- include('../partials/foot') %>
+<%- include('../partials/panel-end') %>

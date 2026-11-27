@@ -1,0 +1,278 @@
+/* ============ Giao dien cua hang (khach hang) ============ */
+:root {
+  --sp-primary: #ee4d2d; --sp-primary-dark: #d73211; --sp-primary-soft: #fff1ee;
+  --sp-bg: #f5f5f5; --sp-text: #222; --sp-muted: #757575; --sp-border: #ececec;
+}
+body.store { background: var(--sp-bg); color: var(--sp-text); font-size: 14px;
+  font-family: Roboto, "Helvetica Neue", Helvetica, Arial, "Segoe UI", sans-serif; }
+.store a { color: inherit; text-decoration: none; }
+.sp-container { max-width: 1200px; margin: 0 auto; padding: 0 15px; }
+
+/* ---- Dau trang ---- */
+.sp-header { background: linear-gradient(0deg, #f53d2d, #f63); color: #fff; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
+.sp-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 7px 0 3px; }
+.sp-top a, .sp-top button.lnk { color: #fff; opacity: .95; margin-left: 16px; background: none; border: 0; padding: 0; font: inherit; }
+.sp-top a:hover, .sp-top button.lnk:hover { opacity: .7; }
+.sp-top .sep { opacity: .5; margin-left: 16px; }
+.sp-main { display: flex; align-items: center; gap: 28px; padding: 12px 0 10px; }
+.sp-logo { color: #fff !important; font-size: 26px; font-weight: 700; display: flex; align-items: center; gap: 9px; white-space: nowrap; letter-spacing: -.02em; }
+.sp-logo .mark { width: 40px; height: 40px; border-radius: 10px; background: #fff; color: var(--sp-primary); display: grid; place-items: center; font-size: 22px; }
+.sp-search { flex: 1; min-width: 0; }
+.sp-search form { display: flex; background: #fff; border-radius: 3px; padding: 3px; box-shadow: 0 1px 2px rgba(0, 0, 0, .13); }
+.sp-search input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 0 12px; height: 40px; color: var(--sp-text); background: transparent; }
+.sp-search button { background: var(--sp-primary); color: #fff; border: 0; padding: 0 24px; border-radius: 2px; font-size: 16px; }
+.sp-search button:hover { background: var(--sp-primary-dark); }
+.sp-suggest { font-size: 12px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-suggest a { color: #fff; opacity: .92; margin-right: 14px; }
+.sp-suggest a:hover { opacity: .7; }
+.sp-cart { position: relative; color: #fff !important; font-size: 28px; padding: 0 12px; line-height: 1; }
+.sp-cart .num { position: absolute; top: -9px; right: 0; background: #fff; color: var(--sp-primary); border: 1px solid var(--sp-primary); border-radius: 12px; min-width: 21px; height: 21px; font-size: 12px; font-weight: 600; display: grid; place-items: center; padding: 0 5px; }
+.sp-userdrop .dropdown-menu { font-size: 14px; border: 0; border-radius: 3px; box-shadow: 0 2px 14px rgba(0, 0, 0, .18); }
+.sp-userdrop .dropdown-item:hover { background: var(--sp-primary-soft); color: var(--sp-primary); }
+.sp-avatar { width: 20px; height: 20px; border-radius: 50%; background: #fff; color: var(--sp-primary); display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; margin-right: 6px; }
+
+/* ---- Khung noi dung ---- */
+.sp-page { padding: 20px 0 10px; }
+.sp-box { background: #fff; border-radius: 3px; box-shadow: 0 1px 1px rgba(0, 0, 0, .06); }
+.sp-box-head { padding: 14px 20px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; font-size: 16px; font-weight: 500; color: var(--sp-muted); }
+.sp-box-head.primary { color: var(--sp-primary); }
+.sp-box-head a.more { font-size: 14px; text-transform: none; color: var(--sp-primary); }
+.sp-crumb { font-size: 14px; color: var(--sp-muted); padding: 4px 0 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sp-crumb a { color: var(--sp-primary); }
+.sp-crumb .bi { font-size: 10px; }
+
+/* ---- Banner ---- */
+.sp-hero { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; }
+.sp-hero .carousel-item { height: 236px; }
+.sp-slide { height: 100%; padding: 36px 48px; color: #fff; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; border-radius: 3px; }
+.sp-slide h2 { font-size: 30px; font-weight: 700; margin-bottom: 8px; max-width: 70%; line-height: 1.2; }
+.sp-slide p { font-size: 16px; opacity: .95; margin-bottom: 18px; max-width: 70%; }
+.sp-slide .btn-w { background: #fff; color: var(--sp-primary); font-weight: 600; padding: 8px 22px; border-radius: 3px; align-self: flex-start; }
+.sp-slide .deco { position: absolute; right: 30px; bottom: -20px; font-size: 190px; opacity: .17; }
+.sp-g1 { background: linear-gradient(120deg, #ff6a3d, #ee2f5b); } .sp-g2 { background: linear-gradient(120deg, #7c3aed, #ec4899); }
+.sp-g3 { background: linear-gradient(120deg, #0ea5a4, #3b82f6); } .sp-g4 { background: linear-gradient(120deg, #f59e0b, #ef4444); }
+.sp-side-banners { display: grid; grid-template-rows: 1fr 1fr; gap: 6px; }
+.sp-side-banners .sp-slide { padding: 18px 24px; } .sp-side-banners h3 { font-size: 18px; font-weight: 700; margin: 0 0 4px; } .sp-side-banners p { font-size: 13px; margin: 0; opacity: .92; }
+.sp-hero .carousel-indicators { margin-bottom: .5rem; }
+
+/* ---- Dich vu ---- */
+.sp-services { display: grid; grid-template-columns: repeat(4, 1fr); padding: 14px 0; }
+.sp-service { display: flex; align-items: center; gap: 10px; padding: 4px 20px; border-right: 1px solid #f0f0f0; font-size: 13px; }
+.sp-service:last-child { border-right: 0; } .sp-service .bi { font-size: 26px; color: var(--sp-primary); }
+
+/* ---- Danh muc ---- */
+.sp-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); }
+.sp-cat { text-align: center; padding: 18px 8px 14px; border-right: 1px solid #f5f5f5; border-bottom: 1px solid #f5f5f5; transition: box-shadow .15s; }
+.sp-cat:hover { box-shadow: 0 0 14px rgba(0, 0, 0, .1); z-index: 1; position: relative; }
+.sp-cat .ico { width: 62px; height: 62px; border-radius: 50%; background: var(--sp-primary-soft); color: var(--sp-primary); display: grid; place-items: center; font-size: 28px; margin: 0 auto 8px; }
+.sp-cat .name { font-size: 13px; line-height: 17px; height: 34px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* ---- The san pham ---- */
+.sp-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.sp-grid.five { grid-template-columns: repeat(5, 1fr); }
+.sp-card { background: #fff; border: 1px solid transparent; border-radius: 2px; box-shadow: 0 1px 1px rgba(0, 0, 0, .1); display: flex; flex-direction: column; position: relative; transition: transform .1s, box-shadow .1s; overflow: hidden; }
+.sp-card:hover { transform: translateY(-1px); border-color: var(--sp-primary); box-shadow: 0 1px 20px rgba(0, 0, 0, .06); z-index: 1; }
+.sp-card .img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; background: #f1f1f1; }
+.sp-ph { aspect-ratio: 1 / 1; width: 100%; display: grid; place-items: center; font-size: 54px; color: rgba(255, 255, 255, .85); }
+.ph-0 { background: linear-gradient(135deg, #fda4af, #fb7185); } .ph-1 { background: linear-gradient(135deg, #c4b5fd, #8b5cf6); }
+.ph-2 { background: linear-gradient(135deg, #f9a8d4, #ec4899); } .ph-3 { background: linear-gradient(135deg, #fdba74, #fb923c); }
+.ph-4 { background: linear-gradient(135deg, #86efac, #22c55e); } .ph-5 { background: linear-gradient(135deg, #5eead4, #14b8a6); }
+.ph-6 { background: linear-gradient(135deg, #7dd3fc, #38bdf8); } .ph-7 { background: linear-gradient(135deg, #a5b4fc, #6366f1); }
+.sp-card .tag-new { position: absolute; top: 0; left: 0; background: var(--sp-primary); color: #fff; font-size: 11px; padding: 2px 8px 2px 6px; border-radius: 0 0 8px 0; font-weight: 600; }
+.sp-card .body { padding: 8px 10px 10px; display: flex; flex-direction: column; flex: 1; }
+.sp-card .name { font-size: 12.5px; line-height: 17px; height: 34px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-bottom: 8px; }
+.sp-card .price { color: var(--sp-primary); font-size: 16px; font-weight: 500; margin-top: auto; }
+.sp-card .price small { font-size: 11px; }
+.sp-card .meta { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--sp-muted); margin-top: 6px; min-height: 16px; }
+.sp-card .meta .rate { color: #f5a623; } .sp-card .shop { font-size: 11px; color: var(--sp-muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: 180px; gap: 10px; overflow-x: auto; padding: 14px 16px 18px; }
+
+/* ---- Tieu de muc "goi y" ---- */
+.sp-tabhead { background: #fff; border-bottom: 4px solid var(--sp-primary); text-align: center; padding: 15px 0; color: var(--sp-primary); font-weight: 500; font-size: 16px; text-transform: uppercase; position: sticky; top: 0; z-index: 5; margin-bottom: 10px; }
+
+/* ---- Trang tim kiem / loc ---- */
+.sp-layout { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: start; }
+.sp-side h6 { text-transform: uppercase; font-size: 15px; font-weight: 700; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+.sp-side a.cat { display: block; padding: 7px 0; font-size: 14px; }
+.sp-side a.cat.active { color: var(--sp-primary); font-weight: 600; } .sp-side a.cat:hover { color: var(--sp-primary); }
+.sp-side hr { margin: 16px 0; opacity: .1; }
+.sp-side .form-control { font-size: 13px; padding: 4px 8px; border-radius: 2px; }
+.sp-sort { background: #ededed; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; border-radius: 2px; }
+.sp-sort .lbl { color: #555; margin-right: 6px; }
+.sp-sort a { padding: 8px 16px; background: #fff; border-radius: 2px; box-shadow: 0 1px 1px rgba(0, 0, 0, .08); }
+.sp-sort a:hover { color: var(--sp-primary); } .sp-sort a.active { background: var(--sp-primary); color: #fff; }
+
+/* ---- Nut ---- */
+.sp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 22px; height: 40px; border-radius: 2px; border: 1px solid transparent; font-size: 14px; cursor: pointer; text-transform: capitalize; white-space: nowrap; }
+.sp-btn-primary { background: var(--sp-primary); color: #fff !important; } .sp-btn-primary:hover { background: var(--sp-primary-dark); }
+.sp-btn-outline { background: var(--sp-primary-soft); color: var(--sp-primary) !important; border-color: var(--sp-primary); } .sp-btn-outline:hover { background: #ffe5df; }
+.sp-btn-light { background: #fff; color: #555 !important; border-color: #d9d9d9; } .sp-btn-light:hover { background: #fafafa; }
+.sp-btn-lg { height: 48px; padding: 0 30px; font-size: 15px; } .sp-btn-sm { height: 32px; padding: 0 14px; font-size: 13px; }
+.sp-btn[disabled], .sp-btn.disabled { opacity: .5; pointer-events: none; }
+.sp-link { color: var(--sp-primary); } .sp-link:hover { text-decoration: underline; }
+
+/* ---- Chi tiet san pham ---- */
+.sp-product { display: grid; grid-template-columns: 450px 1fr; gap: 30px; padding: 20px; }
+.sp-gallery .main { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #f1f1f1; display: block; }
+.sp-gallery .sp-ph { font-size: 110px; }
+.sp-thumbs { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.sp-thumbs img { width: 82px; height: 82px; object-fit: cover; border: 2px solid transparent; cursor: pointer; background: #f1f1f1; }
+.sp-thumbs img.active, .sp-thumbs img:hover { border-color: var(--sp-primary); }
+.sp-title { font-size: 20px; font-weight: 500; line-height: 26px; margin: 0 0 10px; }
+.sp-stats { display: flex; align-items: center; gap: 0; margin-bottom: 14px; font-size: 14px; flex-wrap: wrap; }
+.sp-stats > div { padding: 0 20px; border-left: 1px solid #e5e5e5; } .sp-stats > div:first-child { padding-left: 0; border-left: 0; }
+.sp-stats .rate { color: var(--sp-primary); border-bottom: 1px solid var(--sp-primary); font-size: 16px; margin-right: 6px; }
+.sp-stats .star { color: var(--sp-primary); font-size: 12px; }
+.sp-pricebox { background: #fafafa; padding: 14px 20px; margin-bottom: 20px; }
+.sp-pricebox .now { color: var(--sp-primary); font-size: 30px; font-weight: 500; }
+.sp-row { display: grid; grid-template-columns: 110px 1fr; align-items: start; margin-bottom: 20px; color: #757575; }
+.sp-row > .v { color: var(--sp-text); }
+.sp-chip { display: inline-block; min-width: 80px; padding: 8px 14px; margin: 0 8px 8px 0; border: 1px solid rgba(0, 0, 0, .09); background: #fff; border-radius: 2px; cursor: pointer; user-select: none; position: relative; text-align: center; color: var(--sp-text); }
+.sp-chip:hover { color: var(--sp-primary); border-color: var(--sp-primary); }
+input.sp-radio { position: absolute; opacity: 0; pointer-events: none; }
+input.sp-radio:checked + .sp-chip { color: var(--sp-primary); border-color: var(--sp-primary); }
+input.sp-radio:checked + .sp-chip::after { content: ""; position: absolute; right: 0; bottom: 0; width: 15px; height: 15px; background: var(--sp-primary); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+input.sp-radio:disabled + .sp-chip { opacity: .45; cursor: not-allowed; text-decoration: line-through; }
+.sp-qty { display: inline-flex; align-items: center; }
+.sp-qty button, .sp-qty input { width: 34px; height: 32px; border: 1px solid rgba(0, 0, 0, .09); background: #fff; text-align: center; padding: 0; font-size: 14px; }
+.sp-qty input { width: 52px; border-left: 0; border-right: 0; outline: 0; -moz-appearance: textfield; }
+.sp-qty input::-webkit-outer-spin-button, .sp-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.sp-qty button:hover { background: #fafafa; }
+.sp-shopcard { display: flex; align-items: center; gap: 24px; padding: 24px 20px; flex-wrap: wrap; }
+.sp-shopcard .av { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 30px; font-weight: 700; flex: none; }
+.sp-shopcard .stats { display: grid; grid-template-columns: repeat(3, auto); gap: 8px 36px; margin-left: auto; }
+.sp-shopcard .stats .l { color: var(--sp-muted); font-size: 13px; } .sp-shopcard .stats .n { color: var(--sp-primary); }
+.sp-desc { padding: 20px 24px 28px; }
+.sp-desc .kv { display: grid; grid-template-columns: 140px 1fr; gap: 10px 0; margin-bottom: 8px; }
+.sp-desc .kv .k { color: var(--sp-muted); }
+.sp-reviewsum { display: flex; gap: 30px; align-items: center; background: var(--sp-primary-soft); border: 1px solid #f9d3ca; padding: 28px 30px; margin: 20px 24px; flex-wrap: wrap; }
+.sp-reviewsum .big { color: var(--sp-primary); font-size: 30px; } .sp-reviewsum .big b { font-size: 30px; font-weight: 500; }
+.sp-reviewsum .stars { color: var(--sp-primary); font-size: 20px; }
+.sp-filterchips { display: flex; flex-wrap: wrap; gap: 10px; } .sp-filterchips a { padding: 6px 16px; background: #fff; border: 1px solid rgba(0, 0, 0, .09); min-width: 90px; text-align: center; }
+.sp-filterchips a.active { color: var(--sp-primary); border-color: var(--sp-primary); }
+.sp-review { display: flex; gap: 14px; padding: 18px 24px; border-bottom: 1px solid #f3f3f3; }
+.sp-review .av { width: 40px; height: 40px; border-radius: 50%; background: #e2e2e2; color: #666; display: grid; place-items: center; font-weight: 700; flex: none; }
+.sp-review .stars { color: var(--sp-primary); font-size: 12px; } .sp-review .date { color: var(--sp-muted); font-size: 12px; }
+.sp-miniprice { color: var(--sp-primary); }
+
+/* ---- Shop ---- */
+.sp-shophero { background: linear-gradient(120deg, #3b3b4f, #1f1f2e); color: #fff; padding: 28px 30px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; border-radius: 3px; }
+.sp-shophero .av { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 36px; font-weight: 700; border: 3px solid rgba(255, 255, 255, .5); }
+.sp-shophero .stats { display: flex; gap: 40px; margin-left: auto; flex-wrap: wrap; } .sp-shophero .stats .n { font-size: 20px; font-weight: 600; } .sp-shophero .stats .l { font-size: 13px; opacity: .75; }
+
+/* ---- Gio hang, dat hang ---- */
+.sp-cart-head { display: grid; grid-template-columns: 5fr 2fr 2fr 2fr 1fr; padding: 14px 20px; color: #888; align-items: center; background: #fff; border-radius: 3px; box-shadow: 0 1px 1px rgba(0, 0, 0, .05); margin-bottom: 12px; }
+.sp-cart-head > div:not(:first-child) { text-align: center; }
+.sp-cart-shop { padding: 14px 20px; border-bottom: 1px solid #f3f3f3; display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.sp-cart-shop .bi { color: var(--sp-primary); }
+.sp-cart-row { display: grid; grid-template-columns: 5fr 2fr 2fr 2fr 1fr; padding: 20px; align-items: center; border-bottom: 1px solid #f7f7f7; }
+.sp-cart-row > div:not(:first-child) { text-align: center; }
+.sp-item { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.sp-item .im { width: 80px; height: 80px; object-fit: cover; flex: none; background: #f1f1f1; }
+.sp-item .sp-ph { width: 80px; height: 80px; flex: none; font-size: 28px; }
+.sp-item .t { line-height: 18px; max-height: 36px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sp-item .opt { color: var(--sp-muted); font-size: 13px; margin-top: 4px; }
+.sp-bar { position: sticky; bottom: 0; background: #fff; box-shadow: 0 -4px 14px rgba(0, 0, 0, .08); padding: 14px 20px; display: flex; align-items: center; justify-content: flex-end; gap: 24px; margin-top: 14px; z-index: 20; flex-wrap: wrap; border-radius: 3px; }
+.sp-bar .sum { font-size: 14px; } .sp-bar .total { color: var(--sp-primary); font-size: 24px; margin-left: 6px; }
+.sp-addr { border-top: 3px solid transparent; border-image: repeating-linear-gradient(135deg, #6fa6d6 0, #6fa6d6 33px, transparent 0, transparent 41px, #f18d9b 0, #f18d9b 74px, transparent 0, transparent 82px) 3; padding: 24px 28px; }
+.sp-addr h5 { color: var(--sp-primary); font-size: 18px; font-weight: 500; display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.sp-radiobox { display: flex; gap: 10px; padding: 10px 12px; border: 1px solid #eee; border-radius: 3px; margin-bottom: 8px; cursor: pointer; }
+.sp-radiobox:hover { border-color: #f3b4a7; }
+.sp-radiobox:has(input:checked) { border-color: var(--sp-primary); background: var(--sp-primary-soft); }
+.sp-paychip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 1px solid rgba(0, 0, 0, .12); border-radius: 2px; margin: 0 10px 10px 0; cursor: pointer; background: #fff; }
+input.sp-radio:checked + .sp-paychip { border-color: var(--sp-primary); color: var(--sp-primary); background: var(--sp-primary-soft); }
+.sp-sumrow { display: flex; justify-content: space-between; padding: 6px 0; color: #666; } .sp-sumrow.total { font-size: 15px; color: var(--sp-text); align-items: baseline; } .sp-sumrow.total b { color: var(--sp-primary); font-size: 28px; font-weight: 500; }
+
+/* ---- Don mua ---- */
+.sp-tabs { display: flex; background: #fff; box-shadow: 0 1px 1px rgba(0, 0, 0, .06); margin-bottom: 12px; overflow-x: auto; }
+.sp-tabs a { flex: 1; text-align: center; padding: 16px 12px; white-space: nowrap; border-bottom: 2px solid transparent; color: #555; }
+.sp-tabs a:hover { color: var(--sp-primary); } .sp-tabs a.active { color: var(--sp-primary); border-bottom-color: var(--sp-primary); }
+.sp-tabs .n { color: var(--sp-primary); }
+.sp-order { margin-bottom: 12px; }
+.sp-order-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid #f3f3f3; gap: 10px; flex-wrap: wrap; }
+.sp-order-item { display: flex; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #f7f7f7; align-items: center; }
+.sp-order-item .im, .sp-order-item .sp-ph { width: 80px; height: 80px; flex: none; object-fit: cover; font-size: 28px; background: #f1f1f1; }
+.sp-order-foot { padding: 14px 20px; background: #fffefb; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.sp-status { font-size: 13px; text-transform: uppercase; font-weight: 500; }
+.st-pending { color: #d98200; } .st-confirmed { color: #0b7ec2; } .st-shipping { color: #2563eb; } .st-completed { color: #26aa99; } .st-cancelled { color: #999; }
+.sp-steps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sp-step { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #aaa; }
+.sp-step .dot { width: 26px; height: 26px; border-radius: 50%; background: #e5e5e5; color: #aaa; display: grid; place-items: center; font-size: 12px; }
+.sp-step.done { color: var(--sp-text); } .sp-step.done .dot { background: #26aa99; color: #fff; }
+.sp-step-line { flex: 1; height: 2px; background: #e5e5e5; min-width: 18px; } .sp-step-line.done { background: #26aa99; }
+
+/* ---- Tai khoan ---- */
+.sp-acc { display: grid; grid-template-columns: 210px 1fr; gap: 24px; align-items: start; }
+.sp-acc-user { display: flex; align-items: center; gap: 12px; padding: 4px 0 18px; border-bottom: 1px solid #efefef; margin-bottom: 14px; }
+.sp-acc-user .av { width: 48px; height: 48px; border-radius: 50%; background: var(--sp-primary); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 20px; flex: none; }
+.sp-acc-nav a { display: flex; align-items: center; gap: 10px; padding: 9px 0; color: #555; cursor: pointer; }
+.sp-acc-nav a:hover, .sp-acc-nav a.active { color: var(--sp-primary); }
+.sp-acc-nav .bi { font-size: 18px; width: 22px; text-align: center; }
+.sp-form-row { display: grid; grid-template-columns: 160px 1fr; align-items: center; gap: 14px; margin-bottom: 20px; }
+.sp-form-row label { text-align: right; color: #555; }
+.store .form-control, .store .form-select { border-radius: 2px; border-color: #dcdcdc; font-size: 14px; }
+.store .form-control:focus, .store .form-select:focus { border-color: var(--sp-primary); box-shadow: 0 0 0 .15rem rgba(238, 77, 45, .15); }
+
+/* ---- Dang nhap / dang ky ---- */
+body.store-auth { background: var(--sp-primary); background-image: linear-gradient(120deg, #ee4d2d, #ff7337); min-height: 100vh; }
+.sp-authbar { background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .08); }
+.sp-authbar .in { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+.sp-authbar .logo { color: var(--sp-primary); font-size: 26px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+.sp-authbar .logo .mark { width: 40px; height: 40px; border-radius: 10px; background: var(--sp-primary); color: #fff; display: grid; place-items: center; font-size: 22px; }
+.sp-authwrap { display: grid; grid-template-columns: 1fr 400px; gap: 60px; align-items: center; padding: 60px 0; }
+.sp-authpitch { color: #fff; } .sp-authpitch h1 { font-size: 38px; font-weight: 700; line-height: 1.25; } .sp-authpitch p { font-size: 18px; opacity: .92; max-width: 460px; }
+.sp-authpitch .bigico { font-size: 110px; opacity: .25; }
+.sp-authcard { background: #fff; border-radius: 4px; padding: 30px; box-shadow: 0 3px 30px rgba(0, 0, 0, .15); }
+.sp-authcard h4 { font-size: 20px; margin-bottom: 22px; }
+.sp-authcard .form-control { height: 42px; }
+
+/* ---- Chan trang ---- */
+.sp-footer { background: #fff; border-top: 4px solid var(--sp-primary); margin-top: 50px; padding: 40px 0 24px; color: #555; font-size: 13px; }
+.sp-footer h6 { font-size: 13px; font-weight: 700; text-transform: uppercase; color: #333; margin-bottom: 14px; }
+.sp-footer a { display: block; padding: 4px 0; color: #666; } .sp-footer a:hover { color: var(--sp-primary); }
+.sp-footer .pay span { display: inline-block; border: 1px solid #ddd; border-radius: 3px; padding: 4px 10px; margin: 0 6px 6px 0; background: #fafafa; }
+.sp-footer .copy { border-top: 1px solid #eee; margin-top: 26px; padding-top: 18px; text-align: center; color: #888; }
+.sp-totop { position: fixed; right: 22px; bottom: 26px; width: 44px; height: 44px; border-radius: 50%; background: var(--sp-primary); color: #fff; border: 0; box-shadow: 0 3px 12px rgba(0, 0, 0, .25); display: none; place-items: center; font-size: 20px; z-index: 900; }
+.sp-totop.show { display: grid; }
+.sp-empty { text-align: center; padding: 70px 20px; color: var(--sp-muted); } .sp-empty .bi { font-size: 70px; color: #d6d6d6; display: block; margin-bottom: 10px; }
+.sp-pager .page-link { color: #555; border: 0; background: transparent; margin: 0 4px; border-radius: 2px; min-width: 38px; text-align: center; }
+.sp-pager .page-item.active .page-link { background: var(--sp-primary); color: #fff; } .sp-pager .page-link:hover { color: var(--sp-primary); }
+
+/* ---- Man hinh nho ---- */
+@media (max-width: 1199.98px) { .sp-grid { grid-template-columns: repeat(5, 1fr); } .sp-grid.five { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 991.98px) {
+  .sp-grid, .sp-grid.five { grid-template-columns: repeat(4, 1fr); }
+  .sp-hero { grid-template-columns: 1fr; } .sp-side-banners { display: none; }
+  .sp-product { grid-template-columns: 1fr; } .sp-layout { grid-template-columns: 1fr; } .sp-side { display: none; }
+  .sp-services { grid-template-columns: repeat(2, 1fr); gap: 10px 0; }
+  .sp-authwrap { grid-template-columns: 1fr; padding: 30px 0; } .sp-authpitch { display: none; }
+  .sp-acc { grid-template-columns: 1fr; }
+}
+@media (max-width: 767.98px) {
+  .sp-top { display: none; } .sp-main { gap: 12px; padding-top: 10px; } .sp-logo span.t { display: none; }
+  .sp-grid, .sp-grid.five { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .sp-slide { padding: 22px; } .sp-slide h2 { font-size: 20px; max-width: 100%; } .sp-slide p { max-width: 100%; font-size: 13px; }
+  .sp-hero .carousel-item { height: 170px; }
+  .sp-cart-head { display: none; } .sp-cart-row { grid-template-columns: 1fr; gap: 10px; } .sp-cart-row > div:not(:first-child) { text-align: left; }
+  .sp-form-row { grid-template-columns: 1fr; gap: 6px; } .sp-form-row label { text-align: left; }
+  .sp-shopcard .stats { margin-left: 0; } .sp-sort a { padding: 6px 10px; }
+}
+
+/* ---- Bo sung: dia chi moi o trang dat hang ---- */
+.sp-newaddr { display: none; padding: 12px 0 4px 28px; }
+.sp-radiobox:has(input[value="new"]:checked) + .sp-newaddr { display: block; }
+.sp-okmark { width: 74px; height: 74px; border-radius: 50%; background: #26aa99; color: #fff; display: grid; place-items: center; font-size: 40px; margin: 0 auto 12px; }
+
+/* ---- Trang thanh toan chuyen khoan QR ---- */
+.sp-paycard { position: relative; overflow: hidden; }
+.sp-paycard .qr { width: 100%; max-width: 290px; display: block; margin: 0 auto; border: 1px solid #eee; background: #fff; }
+.sp-paycard .row-copy { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dashed #eee; }
+.sp-paycard .row-copy:last-child { border-bottom: 0; }
+.sp-paycard .row-copy .k { color: var(--sp-muted); font-size: 13px; white-space: nowrap; }
+.sp-paycard .row-copy .v { font-weight: 500; text-align: right; word-break: break-all; }
+.sp-copy { border: 0; background: var(--sp-primary-soft); color: var(--sp-primary); border-radius: 3px; padding: 2px 8px; font-size: 12px; margin-left: 8px; }
+.sp-copy:hover { background: #ffe5df; }
+.sp-paid-cover { position: absolute; inset: 0; background: rgba(255, 255, 255, .95); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 2; padding: 20px; }
+.sp-paycard.is-paid .sp-paid-cover { display: flex; }
+.sp-spin { width: 20px; height: 20px; border: 3px solid #f3c4ba; border-top-color: var(--sp-primary); border-radius: 50%; animation: spSpin 1s linear infinite; display: inline-block; flex: none; }
+@keyframes spSpin { to { transform: rotate(360deg); } }

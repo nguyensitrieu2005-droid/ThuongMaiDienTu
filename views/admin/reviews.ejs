@@ -1,0 +1,67 @@
+<%- include('../partials/panel-start', { panel: 'admin', active: 'reviews', title: 'Đánh giá', subtitle: 'Kiểm duyệt đánh giá của khách hàng, xóa nội dung vi phạm' }) %>
+<%
+  const qs = (over) => {
+    const p = Object.assign({ rating: rating || '', shop: shopId || '', product: productId || '', q: keyword, page: 1 }, over);
+    const parts = [];
+    Object.keys(p).forEach((k) => {
+      const v = p[k];
+      if (v === '' || v === null || v === undefined || v === 0) return;
+      if (k === 'page' && Number(v) === 1) return;
+      parts.push(k + '=' + encodeURIComponent(v));
+    });
+    return '/admin/reviews' + (parts.length ? '?' + parts.join('&') : '');
+  };
+  const here = qs({ page: page });
+%>
+<form method="GET" action="/admin/reviews" class="pcard filter-bar mb-3">
+  <% if (productId) { %><input type="hidden" name="product" value="<%= productId %>"><% } %>
+  <select name="rating" class="form-select form-select-sm" style="max-width: 140px;">
+    <option value="">Mọi số sao</option>
+    <% [5, 4, 3, 2, 1].forEach(n => { %><option value="<%= n %>" <%= rating === n ? 'selected' : '' %>><%= n %> sao</option><% }) %>
+  </select>
+  <select name="shop" class="form-select form-select-sm" style="max-width: 220px;">
+    <option value="">Tất cả cửa hàng</option>
+    <% shops.forEach(s => { %><option value="<%= s.id %>" <%= Number(s.id) === Number(shopId) ? 'selected' : '' %>><%= s.shop_name %></option><% }) %>
+  </select>
+  <input name="q" value="<%= keyword %>" class="form-control form-control-sm" style="max-width: 300px;" placeholder="Tìm nội dung, sản phẩm, người đánh giá">
+  <button class="btn btn-sm btn-primary"><i class="bi bi-funnel"></i> Lọc</button>
+  <a href="/admin/reviews" class="btn btn-sm btn-light border">Xóa lọc</a>
+  <span class="ms-auto small text-muted">Tổng <strong><%= total %></strong> đánh giá<% if (totalPages > 1) { %> · trang <%= page %>/<%= totalPages %><% } %></span>
+</form>
+
+<% if (productId) { %>
+  <div class="alert alert-info py-2 small">Đang xem đánh giá của một sản phẩm. <a href="/admin/reviews">Xem tất cả</a></div>
+<% } %>
+
+<div class="pcard">
+  <% if (!reviews.length) { %>
+    <div class="empty"><i class="bi bi-chat-square-text"></i>Không có đánh giá nào</div>
+  <% } else { %>
+    <div class="list-group list-group-flush">
+      <% reviews.forEach(r => { %>
+        <div class="list-group-item px-4 py-3">
+          <div class="d-flex justify-content-between align-items-start gap-3">
+            <div class="d-flex gap-3">
+              <span class="avatar <%= placeClass(r.id) %>"><%= initial(r.full_name) %></span>
+              <div>
+                <div><span class="text-warning"><%= stars(r.rating) %></span> <strong class="ms-1"><%= r.full_name %></strong>
+                  <small class="text-muted">(<%= r.email %>) · <%= new Date(r.created_at).toLocaleDateString('vi-VN') %></small></div>
+                <div class="small text-muted">
+                  <a href="/admin/products/<%= r.product_id %>" class="lnk fw-normal"><%= r.product_name %></a>
+                  · <a href="<%= qs({ shop: r.shop_id }) %>" class="text-decoration-none"><%= r.shop_name %></a>
+                </div>
+                <% if (r.comment) { %><div class="mt-2"><%= r.comment %></div><% } else { %><div class="mt-2 text-muted fst-italic">Không có nhận xét</div><% } %>
+              </div>
+            </div>
+            <form method="POST" action="/admin/reviews/<%= r.id %>/delete" class="m-0" data-confirm="Xóa đánh giá này? Khách hàng sẽ có thể đánh giá lại." data-confirm-label="Xóa đánh giá">
+              <input type="hidden" name="back" value="<%= here %>">
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Xóa</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/pager', { page, totalPages, qs }) %>
+<%- include('../partials/panel-end') %>

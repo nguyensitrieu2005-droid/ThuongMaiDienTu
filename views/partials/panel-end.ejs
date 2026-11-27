@@ -1,0 +1,25 @@
+  </main>
+</div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-body text-center p-4">
+        <div class="mb-3 text-warning" style="font-size: 2.4rem;"><i class="bi bi-exclamation-triangle"></i></div>
+        <p class="mb-4" id="confirmText">Bạn chắc chắn chứ?</p>
+        <div class="d-flex gap-2 justify-content-center">
+          <button type="button" class="btn btn-light border px-3" data-bs-dismiss="modal">Hủy</button>
+          <button type="button" class="btn btn-danger px-3" id="confirmOk">Xác nhận</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<% if (typeof withChart !== 'undefined' && withChart) { %>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<% } %>
+<script src="/js/panel.js"></script>
+</body>
+</html>

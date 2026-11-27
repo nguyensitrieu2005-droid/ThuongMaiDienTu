@@ -1,141 +1,157 @@
-<%- include('partials/head', { title: product.name }) %>
-<% const withImg = variants.find(v => v.image_url); const firstOk = variants.findIndex(v => v.stock_quantity > 0); %>
-<div class="container">
-  <nav class="small mb-3">
-    <a href="/">Trang chủ</a> / <a href="/?cat=<%= product.category_slug %>"><%= product.category %></a> / <%= product.name %>
-  </nav>
-  <% if (msg) { %><div class="alert alert-info py-2"><%= msg %></div><% } %>
+<%- include('partials/head', { title: product.name + ' | Marketplace' }) %>
+<%
+  const firstOk = variants.findIndex(v => v.stock_quantity > 0);
+  const gallery = [...new Set(variants.filter(v => v.image_url).map(v => v.image_url))];
+  const mainImg = gallery[0] || null;
+  const label = (v) => Object.values(v.attributes || {}).join(' / ') || v.sku;
+  const shownVariant = variants.length ? variants[firstOk >= 0 ? firstOk : 0] : null;
+  const total = Number(stats.n);
+%>
+<div class="sp-container sp-page">
+  <div class="sp-crumb">
+    <a href="/">Trang chủ</a><i class="bi bi-chevron-right"></i>
+    <a href="/?cat=<%= product.category_slug %>"><%= product.category %></a><i class="bi bi-chevron-right"></i>
+    <span class="text-dark"><%= product.name %></span>
+  </div>
 
-  <div class="card shadow-sm mb-4">
-    <div class="card-body p-4">
-      <div class="row g-4">
-        <div class="col-md-5">
-          <% if (withImg) { %>
-            <img id="mainImg" src="<%= withImg.image_url %>" alt="<%= product.name %>" class="img-fluid rounded w-100" style="aspect-ratio: 4/3; object-fit: cover;">
-          <% } else { %>
-                        <div class="d-flex align-items-center justify-content-center text-white fw-bold rounded <%= placeClass(product.id) %>"
-                 style="aspect-ratio: 4/3; font-size: 5rem;">
-              <%= product.name.charAt(0).toUpperCase() %>
-            </div>
-          <% } %>
-        </div>
-
-        <div class="col-md-7">
-          <small class="text-muted"><%= product.category %><% if (product.brand) { %> · <%= product.brand %><% } %></small>
-          <h3 class="mt-1"><%= product.name %></h3>
-          <div class="mb-2">
-            <% if (Number(stats.n) > 0) { %>
-              <span class="text-warning"><%= stars(stats.avg) %></span>
-              <a href="#reviews" class="text-muted text-decoration-none small"><%= stats.avg %> · <%= stats.n %> đánh giá</a>
-            <% } else { %>
-              <span class="text-muted small">Chưa có đánh giá</span>
-            <% } %>
+  <div class="sp-box sp-product mb-3">
+    <div class="sp-gallery">
+      <% if (mainImg) { %>
+        <img id="spMainImg" src="<%= mainImg %>" alt="<%= product.name %>" class="main">
+        <% if (gallery.length > 1) { %>
+          <div class="sp-thumbs">
+            <% gallery.forEach((g, i) => { %><img src="<%= g %>" alt="" class="<%= i === 0 ? 'active' : '' %>"><% }) %>
           </div>
-          <p class="text-muted mb-3">Bán bởi: <a href="/shop/<%= product.shop_slug %>" class="fw-semibold text-decoration-none"><%= product.shop_name %></a></p>
+        <% } %>
+      <% } else { %>
+        <div id="spMainImg" class="sp-ph <%= placeClass(product.id) %>"><i class="bi bi-bag-heart"></i></div>
+      <% } %>
+    </div>
 
-          <% if (!variants.length) { %>
-            <div class="alert alert-secondary">Sản phẩm chưa có phiên bản để bán.</div>
-          <% } else { %>
-            <div class="fs-3 text-danger fw-bold" id="price"><%= vnd(variants[firstOk >= 0 ? firstOk : 0].price) %></div>
-            <div class="small text-muted mb-3" id="stock"></div>
+    <div>
+      <h1 class="sp-title"><%= product.name %></h1>
+      <div class="sp-stats">
+        <% if (total > 0) { %>
+          <div><span class="rate"><%= stats.avg %></span><span class="star"><%- starsHtml(stats.avg) %></span></div>
+          <div><a href="#reviews" class="sp-link"><span class="rate"><%= total %></span></a>Đánh giá</div>
+        <% } else { %>
+          <div class="text-muted">Chưa có đánh giá</div>
+        <% } %>
+        <div><span class="rate"><%= soldText(product.sold) %></span>Đã bán</div>
+      </div>
 
-            <form method="POST" action="/cart/add">
-              <h6>Chọn phiên bản</h6>
-              <div class="mb-3">
+      <% if (!shownVariant) { %>
+        <div class="sp-pricebox text-muted">Sản phẩm chưa có phiên bản để bán.</div>
+      <% } else { %>
+        <div class="sp-pricebox"><span class="now" id="spPrice"><%= money(shownVariant.price) %></span></div>
+        <form method="POST" action="/cart/add">
+          <div data-variant-picker>
+            <div class="sp-row">
+              <div>Phiên bản</div>
+              <div class="v">
                 <% variants.forEach((v, i) => { %>
-                  <input type="radio" class="btn-check" name="variant_id" id="v<%= v.id %>" value="<%= v.id %>" autocomplete="off"
-                         data-price="<%= vnd(v.price) %>" data-stock="<%= v.stock_quantity %>" data-image="<%= v.image_url || '' %>"
+                  <input type="radio" class="sp-radio" name="variant_id" id="v<%= v.id %>" value="<%= v.id %>"
+                         data-price="<%= money(v.price) %>" data-stock="<%= v.stock_quantity %>" data-image="<%= v.image_url || '' %>"
                          <%= i === firstOk ? 'checked' : '' %> <%= v.stock_quantity < 1 ? 'disabled' : '' %>>
-                  <label class="btn btn-outline-primary btn-sm me-1 mb-1" for="v<%= v.id %>">
-                    <%= Object.values(v.attributes || {}).join(' / ') || v.sku %><%= v.stock_quantity < 1 ? ' (Hết hàng)' : '' %>
-                  </label>
+                  <label class="sp-chip" for="v<%= v.id %>"><%= label(v) %></label>
                 <% }) %>
               </div>
-              <div class="d-flex align-items-center gap-3">
-                <label class="mb-0">Số lượng</label>
-                <input type="number" id="qty" name="quantity" value="1" min="1" class="form-control" style="width: 90px;">
-                <button class="btn btn-primary px-4" <%= firstOk === -1 ? 'disabled' : '' %>>Thêm vào giỏ</button>
+            </div>
+          </div>
+          <div class="sp-row">
+            <div>Số lượng</div>
+            <div class="v d-flex align-items-center gap-3 flex-wrap">
+              <div class="sp-qty">
+                <button type="button" data-step="-1" aria-label="Giảm"><i class="bi bi-dash"></i></button>
+                <input type="number" name="quantity" id="spQty" value="1" min="1" max="<%= shownVariant.stock_quantity %>">
+                <button type="button" data-step="1" aria-label="Tăng"><i class="bi bi-plus"></i></button>
               </div>
-            </form>
-          <% } %>
-
-          <% if (product.description) { %>
-            <hr><h6>Mô tả sản phẩm</h6>
-            <p style="white-space: pre-line;"><%= product.description %></p>
-          <% } %>
-        </div>
-      </div>
+              <span class="text-muted" id="spStock"><%= shownVariant.stock_quantity %> sản phẩm có sẵn</span>
+            </div>
+          </div>
+          <div class="d-flex gap-3 flex-wrap mt-4">
+            <button class="sp-btn sp-btn-outline sp-btn-lg" data-needs-stock <%= firstOk === -1 ? 'disabled' : '' %>><i class="bi bi-cart-plus"></i> Thêm vào giỏ hàng</button>
+            <button class="sp-btn sp-btn-primary sp-btn-lg" name="buy_now" value="1" data-needs-stock <%= firstOk === -1 ? 'disabled' : '' %>>Mua ngay</button>
+          </div>
+        </form>
+      <% } %>
     </div>
   </div>
 
-  <div class="card shadow-sm mb-4" id="reviews">
-    <div class="card-body p-4">
-      <h5 class="mb-3">Đánh giá sản phẩm</h5>
-      <% if (Number(stats.n) > 0) { %>
-        <div class="mb-3">
-          <span class="fs-2 fw-bold"><%= stats.avg %></span><span class="text-muted">/5</span>
-          <span class="text-warning fs-5 ms-2"><%= stars(stats.avg) %></span>
-          <small class="text-muted ms-1">(<%= stats.n %> đánh giá)</small>
-        </div>
-      <% } %>
-
-      <% if (canReview) { %>
-        <form method="POST" action="/product/<%= product.id %>/review" class="border rounded p-3 mb-3 bg-light">
-          <div class="fw-semibold mb-2">Bạn đã mua sản phẩm này, hãy chia sẻ cảm nhận:</div>
-          <select name="rating" class="form-select form-select-sm mb-2" style="max-width: 260px;" required>
-            <option value="">-- Chọn số sao --</option>
-            <option value="5">★★★★★ Tuyệt vời</option>
-            <option value="4">★★★★☆ Tốt</option>
-            <option value="3">★★★☆☆ Bình thường</option>
-            <option value="2">★★☆☆☆ Chưa tốt</option>
-            <option value="1">★☆☆☆☆ Rất tệ</option>
-          </select>
-          <textarea name="comment" class="form-control form-control-sm mb-2" rows="3" maxlength="1000" placeholder="Nhận xét của bạn (không bắt buộc)"></textarea>
-          <button class="btn btn-sm btn-primary">Gửi đánh giá</button>
-        </form>
-      <% } %>
-
-      <% if (reviews.length === 0) { %>
-        <p class="text-muted mb-0">Chưa có đánh giá nào. Chỉ khách đã nhận hàng mới có thể đánh giá.</p>
-      <% } %>
-      <% reviews.forEach(r => { %>
-        <div class="border-top py-3">
-          <div><strong><%= maskName(r.full_name) %></strong>
-            <span class="text-warning ms-2"><%= stars(r.rating) %></span>
-            <small class="text-muted ms-2"><%= new Date(r.created_at).toLocaleDateString('vi-VN') %></small></div>
-          <% if (r.comment) { %><div class="mt-1"><%= r.comment %></div><% } %>
-        </div>
-      <% }) %>
+  <div class="sp-box sp-shopcard mb-3">
+    <div class="av <%= placeClass(product.shop_id) %>"><%= initial(product.shop_name) %></div>
+    <div>
+      <div class="fs-6 fw-medium"><%= product.shop_name %></div>
+      <a href="/shop/<%= product.shop_slug %>" class="sp-btn sp-btn-outline sp-btn-sm mt-2"><i class="bi bi-shop"></i> Xem shop</a>
     </div>
+    <div class="stats">
+      <div><span class="l">Đánh giá </span><span class="n"><%= shopSummary.review_count %></span></div>
+      <div><span class="l">Sản phẩm </span><span class="n"><%= shopSummary.product_count %></span></div>
+      <div><span class="l">Tham gia </span><span class="n"><%= new Date(product.shop_created_at).toLocaleDateString('vi-VN') %></span></div>
+      <div><span class="l">Điểm shop </span><span class="n"><%= shopSummary.rating_avg ? shopSummary.rating_avg + '/5' : 'Chưa có' %></span></div>
+    </div>
+  </div>
+
+  <div class="sp-box mb-3">
+    <div class="sp-box-head" style="background: #fafafa;">Chi tiết sản phẩm</div>
+    <div class="sp-desc">
+      <div class="kv"><div class="k">Danh mục</div><div><a href="/?cat=<%= product.category_slug %>" class="sp-link"><%= product.category %></a></div></div>
+      <% if (product.brand) { %><div class="kv"><div class="k">Thương hiệu</div><div><%= product.brand %></div></div><% } %>
+      <div class="kv"><div class="k">Cửa hàng</div><div><a href="/shop/<%= product.shop_slug %>" class="sp-link"><%= product.shop_name %></a></div></div>
+    </div>
+    <div class="sp-box-head" style="background: #fafafa;">Mô tả sản phẩm</div>
+    <div class="sp-desc" style="white-space: pre-line;"><%= product.description || 'Người bán chưa cập nhật mô tả cho sản phẩm này.' %></div>
+  </div>
+
+  <div class="sp-box mb-3" id="reviews">
+    <div class="sp-box-head" style="background: #fafafa;">Đánh giá sản phẩm</div>
+    <div class="sp-reviewsum">
+      <div>
+        <% if (total > 0) { %><div class="big"><b><%= stats.avg %></b> trên 5</div><div class="stars"><%- starsHtml(stats.avg) %></div>
+        <% } else { %><div class="text-muted">Chưa có đánh giá</div><% } %>
+      </div>
+      <div class="sp-filterchips">
+        <a href="/product/<%= product.id %>#reviews" class="<%= star === 0 ? 'active' : '' %>">Tất cả (<%= total %>)</a>
+        <% [5, 4, 3, 2, 1].forEach(n => { %>
+          <a href="/product/<%= product.id %>?star=<%= n %>#reviews" class="<%= star === n ? 'active' : '' %>"><%= n %> sao (<%= breakdown[n] %>)</a>
+        <% }) %>
+      </div>
+    </div>
+
+    <% if (canReview) { %>
+      <form method="POST" action="/product/<%= product.id %>/review" class="mx-4 mb-3 p-3 border rounded" style="background: #fffdfa;">
+        <div class="fw-medium mb-2">Bạn đã mua sản phẩm này, hãy chia sẻ cảm nhận:</div>
+        <select name="rating" class="form-select mb-2" style="max-width: 260px;" required>
+          <option value="">-- Chọn số sao --</option>
+          <option value="5">5 sao - Tuyệt vời</option><option value="4">4 sao - Tốt</option><option value="3">3 sao - Bình thường</option>
+          <option value="2">2 sao - Chưa tốt</option><option value="1">1 sao - Rất tệ</option>
+        </select>
+        <textarea name="comment" class="form-control mb-2" rows="3" maxlength="1000" placeholder="Nhận xét của bạn (không bắt buộc)"></textarea>
+        <button class="sp-btn sp-btn-primary sp-btn-sm">Gửi đánh giá</button>
+      </form>
+    <% } %>
+
+    <% if (!reviews.length) { %>
+      <div class="sp-empty" style="padding: 40px 20px;"><i class="bi bi-chat-square-text" style="font-size: 50px;"></i>Chưa có đánh giá nào<%= star ? ' ở mức ' + star + ' sao' : '' %>.<br><small>Chỉ người đã nhận hàng mới có thể đánh giá.</small></div>
+    <% } %>
+    <% reviews.forEach(r => { %>
+      <div class="sp-review">
+        <div class="av"><%= initial(r.full_name) %></div>
+        <div>
+          <div><%= maskName(r.full_name) %></div>
+          <div class="stars"><%- starsHtml(r.rating) %></div>
+          <div class="date"><%= new Date(r.created_at).toLocaleString('vi-VN') %></div>
+          <% if (r.comment) { %><div class="mt-2"><%= r.comment %></div><% } %>
+        </div>
+      </div>
+    <% }) %>
   </div>
 
   <% if (related.length) { %>
-    <h5 class="mb-3">Sản phẩm cùng danh mục</h5>
-    <div class="row g-3 mb-5">
+    <div class="sp-box-head px-0 pt-2" style="background: transparent; border: 0;">Sản phẩm tương tự</div>
+    <div class="sp-grid mb-2">
       <% related.forEach(p => { %><%- include('partials/card', { p }) %><% }) %>
     </div>
   <% } %>
 </div>
-
-<script>
-  (function () {
-    var radios = document.querySelectorAll('input[name="variant_id"]');
-    if (!radios.length) return;
-    var priceEl = document.getElementById('price');
-    var stockEl = document.getElementById('stock');
-    var qty = document.getElementById('qty');
-    var img = document.getElementById('mainImg');
-    function sync() {
-      var r = document.querySelector('input[name="variant_id"]:checked');
-      if (!r) { stockEl.textContent = 'Sản phẩm đã hết hàng'; return; }
-      priceEl.textContent = r.dataset.price;
-      stockEl.textContent = 'Còn ' + r.dataset.stock + ' sản phẩm';
-      qty.max = r.dataset.stock;
-      if (Number(qty.value) > Number(r.dataset.stock)) qty.value = r.dataset.stock;
-      if (img && r.dataset.image) img.src = r.dataset.image;
-    }
-    radios.forEach(function (r) { r.addEventListener('change', sync); });
-    sync();
-  })();
-</script>
 <%- include('partials/foot') %>

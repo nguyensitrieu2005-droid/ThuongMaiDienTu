@@ -3,29 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Đăng nhập</title>
+  <title>Đăng nhập | Marketplace</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/store.css" rel="stylesheet">
 </head>
-<body class="bg-light">
-  <%- include('partials/navbar') %>
-  <div class="container" style="max-width: 420px;">
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h4 class="mb-3">Đăng nhập</h4>
-        <% if (error) { %><div class="alert alert-danger py-2"><%= error %></div><% } %>
-        <form method="POST" action="/login">
-          <div class="mb-3">
-            <label class="form-label">Email</label>
-            <input type="email" name="email" class="form-control" value="<%= email %>" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Mật khẩu</label>
-            <input type="password" name="password" class="form-control" required>
-          </div>
-          <button class="btn btn-primary w-100">Đăng nhập</button>
-        </form>
-        <p class="text-center text-muted mt-3 mb-0">Chưa có tài khoản? <a href="/register">Đăng ký</a></p>
-      </div>
+<body class="store store-auth">
+  <div class="sp-authbar"><div class="sp-container in">
+    <a href="/" class="logo"><span class="mark"><i class="bi bi-bag-heart-fill"></i></span>Marketplace<span class="fs-5 text-dark fw-normal ms-3">Đăng nhập</span></a>
+    <a href="/" class="sp-link">Về trang chủ</a>
+  </div></div>
+  <div class="sp-container sp-authwrap">
+    <div class="sp-authpitch">
+      <i class="bi bi-bag-heart-fill bigico"></i>
+      <h1>Mua sắm từ nhiều cửa hàng, thanh toán một lần</h1>
+      <p>Đăng nhập để theo dõi đơn hàng, lưu địa chỉ nhận hàng và đánh giá sản phẩm đã mua.</p>
+    </div>
+    <div class="sp-authcard">
+      <h4>Đăng nhập</h4>
+      <% if (error) { %><div class="alert alert-danger py-2 small"><i class="bi bi-exclamation-circle me-1"></i><%= error %></div><% } %>
+      <form method="POST" action="/login">
+        <div class="mb-3"><input type="email" name="email" class="form-control" value="<%= email %>" placeholder="Email" required autofocus></div>
+        <div class="mb-4"><input type="password" name="password" class="form-control" placeholder="Mật khẩu" required></div>
+        <button class="sp-btn sp-btn-primary w-100" style="height: 42px; text-transform: uppercase;">Đăng nhập</button>
+      </form>
+      <div class="text-center mt-4 text-muted">Bạn mới biết đến Marketplace? <a href="/register" class="sp-link fw-medium">Đăng ký</a></div>
     </div>
   </div>
 </body>

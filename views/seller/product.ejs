@@ -1,51 +1,85 @@
-<%- include('../partials/head', { title: product.name }) %>
-<div class="container" style="max-width: 900px;">
-  <a href="/seller/products" class="text-decoration-none">&larr; Sản phẩm của shop</a>
-  <div class="d-flex justify-content-between align-items-center mt-2 mb-3">
-    <div>
-      <h4 class="mb-0"><%= product.name %></h4>
-      <small class="text-muted"><%= product.category %> ·
-        <span class="badge text-bg-<%= product.status === 'active' ? 'success' : 'secondary' %>"><%= productStatus[product.status] %></span>
-      </small>
+<%- include('../partials/panel-start', { panel: 'seller', active: 'products', title: product.name, subtitle: 'Danh mục: ' + product.category, actions: '<a href="/seller/products" class="btn btn-light border"><i class="bi bi-arrow-left"></i> Sản phẩm của shop</a>' }) %>
+
+<% if (product.approval_status === 'pending') { %>
+  <div class="alert alert-warning d-flex gap-2"><i class="bi bi-hourglass-split fs-5"></i><div>Sản phẩm đang chờ quản trị viên duyệt. Khách hàng sẽ thấy sản phẩm sau khi được duyệt.</div></div>
+<% } else if (product.approval_status === 'rejected') { %>
+  <div class="alert alert-danger d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span><i class="bi bi-x-octagon me-1"></i> Sản phẩm bị từ chối. Lý do: <strong><%= product.reject_reason || 'Không có' %></strong></span>
+    <form method="POST" action="/seller/products/<%= product.id %>/resubmit" class="m-0"><button class="btn btn-sm btn-danger">Gửi duyệt lại</button></form>
+  </div>
+<% } %>
+<% if (product.category_status !== 'approved') { %>
+  <div class="alert alert-info">Danh mục <strong><%= product.category %></strong> đang <%= approvalLabel[product.category_status].toLowerCase() %>.
+    Sản phẩm chưa hiển thị cho khách cho tới khi danh mục được duyệt.
+    <% if (product.category_status === 'rejected') { %>Hãy chọn danh mục khác ở phần "Thông tin sản phẩm".<% } %></div>
+<% } %>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="pcard mb-3">
+      <div class="pcard-head">Các phiên bản <span class="pill pill-secondary"><%= variants.length %></span></div>
+      <div class="list-group list-group-flush">
+        <% variants.forEach(v => { %>
+          <div class="list-group-item px-4 py-3">
+            <form method="POST" action="/seller/variants/<%= v.id %>" class="row g-2 align-items-center">
+              <div class="col-md-5 d-flex align-items-center gap-3">
+                <% if (v.image_url) { %><img src="<%= v.image_url %>" alt="" class="thumb"><% } else { %><span class="thumb thumb-ph"><i class="bi bi-image"></i></span><% } %>
+                <div><div class="fw-semibold"><%= Object.values(v.attributes || {}).join(' / ') || 'Mặc định' %></div><div class="small text-muted">SKU: <%= v.sku %></div></div>
+              </div>
+              <div class="col-6 col-md-3"><div class="input-group input-group-sm"><span class="input-group-text">Giá</span><input type="number" name="price" min="1" value="<%= Math.round(v.price) %>" class="form-control"></div></div>
+              <div class="col-6 col-md-2"><div class="input-group input-group-sm"><span class="input-group-text">Kho</span><input type="number" name="stock_quantity" min="0" value="<%= v.stock_quantity %>" class="form-control"></div></div>
+              <div class="col-md-2"><button class="btn btn-sm btn-outline-primary w-100"><i class="bi bi-check-lg"></i> Lưu</button></div>
+            </form>
+          </div>
+        <% }) %>
+      </div>
     </div>
-    <% if (product.status !== 'discontinued') { %>
-      <form method="POST" action="/seller/products/<%= product.id %>/status" class="m-0">
-        <button class="btn btn-sm btn-outline-secondary"><%= product.status === 'active' ? 'Ẩn sản phẩm' : 'Hiển thị lại' %></button>
-      </form>
-    <% } %>
-  </div>
-  <% if (error) { %><div class="alert alert-danger py-2"><%= error %></div><% } %>
 
-  <div class="card shadow-sm mb-3">
-    <div class="card-header bg-white fw-bold">Các phiên bản</div>
-    <ul class="list-group list-group-flush">
-      <% variants.forEach(v => { %>
-        <li class="list-group-item">
-          <form method="POST" action="/seller/variants/<%= v.id %>" class="row g-2 align-items-center">
-            <div class="col-md-4">
-              <div class="fw-semibold"><%= Object.values(v.attributes || {}).join(' / ') || 'Mặc định' %></div>
-              <div class="small text-muted">SKU: <%= v.sku %></div>
-            </div>
-            <div class="col-md-3"><input type="number" name="price" min="1" value="<%= Math.round(v.price) %>" class="form-control form-control-sm" title="Giá bán"></div>
-            <div class="col-md-3"><input type="number" name="stock_quantity" min="0" value="<%= v.stock_quantity %>" class="form-control form-control-sm" title="Tồn kho"></div>
-            <div class="col-md-2"><button class="btn btn-sm btn-outline-primary w-100">Lưu</button></div>
+    <div class="pcard">
+      <div class="pcard-head">Thêm phiên bản mới</div>
+      <div class="pcard-body">
+        <form method="POST" action="/seller/products/<%= product.id %>/variants" class="row g-2">
+          <div class="col-md-6"><input name="option" class="form-control" placeholder="Tên phiên bản (VD: Trắng / L)"></div>
+          <div class="col-md-6"><input name="sku" class="form-control" placeholder="SKU (tự tạo nếu trống)"></div>
+          <div class="col-md-4"><input type="number" name="price" min="1" class="form-control" placeholder="Giá bán" required></div>
+          <div class="col-md-4"><input type="number" name="stock_quantity" min="0" class="form-control" placeholder="Tồn kho" required></div>
+          <div class="col-md-4"><button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> Thêm phiên bản</button></div>
+          <div class="col-12"><input name="image_url" class="form-control" placeholder="Link ảnh (không bắt buộc, https://...)"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="pcard mb-3">
+      <div class="pcard-head">Trạng thái</div>
+      <div class="pcard-body">
+        <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted">Admin duyệt</span><span class="pill pill-<%= approvalBadge[product.approval_status] %>"><%= approvalLabel[product.approval_status] %></span></div>
+        <div class="d-flex justify-content-between align-items-center mb-3"><span class="text-muted">Hiển thị</span><span class="pill pill-<%= product.status === 'active' ? 'success' : 'secondary' %>"><%= productStatus[product.status] %></span></div>
+        <% if (product.status !== 'discontinued') { %>
+          <form method="POST" action="/seller/products/<%= product.id %>/status">
+            <button class="btn btn-light border w-100"><i class="bi <%= product.status === 'active' ? 'bi-eye-slash' : 'bi-eye' %>"></i> <%= product.status === 'active' ? 'Ẩn sản phẩm' : 'Hiển thị lại' %></button>
           </form>
-        </li>
-      <% }) %>
-    </ul>
-  </div>
+        <% } %>
+      </div>
+    </div>
 
-  <div class="card shadow-sm mb-4">
-    <div class="card-header bg-white fw-bold">Thêm phiên bản mới</div>
-    <div class="card-body">
-      <form method="POST" action="/seller/products/<%= product.id %>/variants" class="row g-2">
-        <div class="col-md-4"><input name="option" class="form-control" placeholder="Tên phiên bản (VD: Trắng / L)"></div>
-        <div class="col-md-3"><input name="sku" class="form-control" placeholder="SKU (tự tạo nếu trống)"></div>
-        <div class="col-md-2"><input type="number" name="price" min="1" class="form-control" placeholder="Giá" required></div>
-        <div class="col-md-2"><input type="number" name="stock_quantity" min="0" class="form-control" placeholder="Tồn kho" required></div>
-        <div class="col-md-1"><button class="btn btn-primary w-100">+</button></div>
-      </form>
+    <div class="pcard">
+      <div class="pcard-head">Thông tin sản phẩm</div>
+      <div class="pcard-body">
+        <div class="alert alert-warning py-2 small"><i class="bi bi-info-circle"></i> Sửa tên, danh mục, thương hiệu hoặc mô tả sẽ gửi sản phẩm cho admin duyệt lại. Sửa giá và tồn kho thì không cần.</div>
+        <form method="POST" action="/seller/products/<%= product.id %>/edit">
+          <div class="mb-2"><label class="form-label">Tên sản phẩm</label><input name="name" class="form-control" value="<%= product.name %>" required></div>
+          <div class="mb-2"><label class="form-label">Danh mục</label>
+            <select name="category_id" class="form-select" required>
+              <% categories.forEach(c => { %><option value="<%= c.id %>" <%= product.category_id === c.id ? 'selected' : '' %>><%= c.name %><%= c.approval_status === 'pending' ? ' (chờ duyệt)' : '' %></option><% }) %>
+            </select></div>
+          <div class="mb-2"><label class="form-label">Thương hiệu</label><input name="brand" class="form-control" value="<%= product.brand || '' %>"></div>
+          <div class="mb-3"><label class="form-label">Mô tả</label><textarea name="description" class="form-control" rows="4"><%= product.description || '' %></textarea></div>
+          <button class="btn btn-primary w-100">Lưu và gửi duyệt lại</button>
+        </form>
+      </div>
     </div>
   </div>
 </div>
-<%- include('../partials/foot') %>
+<%- include('../partials/panel-end') %>

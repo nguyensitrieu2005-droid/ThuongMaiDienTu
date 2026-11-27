@@ -1,0 +1,139 @@
+<%- include('../partials/panel-start', { panel: 'admin', active: 'orders', title: 'Đơn ' + order.order_code, subtitle: 'Đặt lúc ' + new Date(order.created_at).toLocaleString('vi-VN'), actions: '<a href="/admin/orders" class="btn btn-light border"><i class="bi bi-arrow-left"></i> Danh sách đơn hàng</a>' }) %>
+<%
+  const payBadge = { unpaid: 'warning', paid: 'success', refunded: 'secondary', failed: 'danger' };
+  const payStatus = order.pay_status || 'unpaid';
+  const stepKeys = ['pending', 'confirmed', 'shipping', 'completed'];
+  const stepLabels = ['Chờ xác nhận', 'Đã xác nhận', 'Đang giao', 'Hoàn thành'];
+%>
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="pcard h-100">
+      <div class="pcard-head">Khách hàng và giao hàng</div>
+      <div class="pcard-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <span class="avatar <%= placeClass(order.user_id) %>"><%= initial(order.buyer_name) %></span>
+          <div><div class="fw-semibold"><%= order.buyer_name %></div><div class="small text-muted"><%= order.buyer_email %><%= order.buyer_phone ? ' · ' + order.buyer_phone : '' %></div></div>
+        </div>
+        <dl class="kv" style="grid-template-columns: 90px 1fr;">
+          <dt>Người nhận</dt><dd><%= order.recipient_name %> · <%= order.recipient_phone %></dd>
+          <dt>Địa chỉ</dt><dd><%= order.street %>, <%= order.ward %>, <%= order.district %>, <%= order.province %></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="pcard h-100">
+      <div class="pcard-head">Thanh toán <span class="pill pill-<%= payBadge[payStatus] %>"><%= paymentStatus[payStatus] %></span></div>
+      <div class="pcard-body">
+        <dl class="kv" style="grid-template-columns: 110px 1fr;">
+          <dt>Phương thức</dt><dd><%= paymentMethod[order.method] || '-' %></dd>
+          <dt>Số tiền</dt><dd class="fw-bold"><%= vnd(order.total_amount) %></dd>
+          <% if (order.paid_at) { %><dt>Ghi nhận lúc</dt><dd><%= new Date(order.paid_at).toLocaleString('vi-VN') %></dd><% } %>
+          <% if (order.transaction_code) { %><dt>Mã giao dịch</dt><dd><%= order.transaction_code %></dd><% } %>
+        </dl>
+        <% if (order.method === 'bank_transfer') { %>
+          <div class="alert alert-info py-2 small mt-3 mb-0"><i class="bi bi-qr-code"></i> Khách chuyển khoản trực tiếp cho từng cửa hàng. Trạng thái thanh toán được ghi nhận riêng cho từng cửa hàng ở bên dưới.</div>
+        <% } else if (payStatus === 'unpaid' || payStatus === 'failed') { %>
+          <form method="POST" action="/admin/orders/<%= order.id %>/payment/paid" class="mt-3">
+            <div class="input-group">
+              <input name="transaction_code" class="form-control" placeholder="Mã giao dịch (không bắt buộc)" maxlength="100">
+              <button class="btn btn-success"><i class="bi bi-cash-stack"></i> Đã thu tiền</button>
+            </div>
+          </form>
+        <% } else if (payStatus === 'paid') { %>
+          <form method="POST" action="/admin/orders/<%= order.id %>/payment/refund" class="mt-3" data-confirm="Ghi nhận đã hoàn tiền cho khách? Hãy chắc chắn bạn đã chuyển tiền lại." data-confirm-label="Ghi nhận hoàn tiền">
+            <button class="btn btn-outline-danger"><i class="bi bi-arrow-counterclockwise"></i> Ghi nhận hoàn tiền</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% subs.forEach(s => { %>
+  <%
+    const idx = stepKeys.indexOf(s.status);
+  %>
+  <div class="pcard mb-3">
+    <div class="pcard-head">
+      <span class="d-flex align-items-center gap-2">
+        <span class="avatar avatar-sm <%= placeClass(s.shop_id) %>"><%= initial(s.shop_name) %></span>
+        <a href="/admin/products?shop=<%= s.shop_id %>" class="lnk"><%= s.shop_name %></a>
+      </span>
+      <span class="d-flex gap-1">
+        <span class="pill pill-<%= statusBadge[s.status] %>"><%= suborderStatus[s.status] %></span>
+        <% if (s.payout_status) { %><span class="pill pill-<%= s.payout_status === 'paid' ? 'success' : 'warning' %>">Trả shop: <%= s.payout_status === 'paid' ? 'đã trả' : 'chờ trả' %></span><% } %>
+      </span>
+    </div>
+
+    <% if (s.status !== 'cancelled') { %>
+      <div class="px-4 pt-3">
+        <div class="steps">
+          <% stepKeys.forEach((k, i) => { %>
+            <div class="step <%= i <= idx ? 'done' : '' %>"><span class="dot"><i class="bi <%= i <= idx ? 'bi-check-lg' : 'bi-circle' %>"></i></span><%= stepLabels[i] %></div>
+            <% if (i < stepKeys.length - 1) { %><div class="step-line <%= i < idx ? 'done' : '' %>"></div><% } %>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="table-responsive">
+      <table class="table table-modern mb-0">
+        <tbody>
+          <% s.items.forEach(i => { %>
+            <tr>
+              <td><a href="/admin/products/<%= i.product_id %>" class="lnk fw-normal"><%= i.product_name_snapshot %></a></td>
+              <td class="text-muted" style="width: 90px;">× <%= i.quantity %></td>
+              <td class="text-end" style="width: 140px;"><%= vnd(i.line_total) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <div class="pcard-foot">
+      <% if (s.pay_code) { %>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2 pb-2" style="border-bottom: 1px dashed #e6e9f0;">
+          <span class="small"><i class="bi bi-qr-code me-1"></i>Chuyển khoản <strong><%= vnd(s.pay_amount) %></strong> · nội dung <code><%= s.pay_code %></code></span>
+          <span class="d-flex align-items-center gap-2">
+            <% if (s.pay_status === 'paid') { %>
+              <span class="pill pill-success"><i class="bi bi-check-circle"></i> Đã nhận tiền<%= s.pay_channel ? ' (' + ({ webhook: 'tự động', manual: 'shop xác nhận', admin: 'admin xác nhận' }[s.pay_channel] || s.pay_channel) + ')' : '' %></span>
+            <% } else if (s.status !== 'cancelled') { %>
+              <span class="pill pill-warning">Chờ khách chuyển khoản</span>
+              <form method="POST" action="/admin/orders/<%= order.id %>/suborders/<%= s.id %>/paid" class="m-0" data-confirm="Ghi nhận cửa hàng đã nhận được tiền chuyển khoản?" data-confirm-label="Ghi nhận">
+                <button class="btn btn-sm btn-outline-success">Ghi nhận đã nhận tiền</button>
+              </form>
+            <% } %>
+          </span>
+        </div>
+      <% } %>
+      <div class="d-flex justify-content-between flex-wrap gap-2 small">
+        <span class="text-muted">
+          <% if (s.carrier) { %><i class="bi bi-truck me-1"></i><strong><%= s.carrier %></strong><%= s.tracking_number ? ' · ' + s.tracking_number : '' %><% } else { %><i class="bi bi-truck me-1"></i>Chưa giao cho vận chuyển<% } %>
+        </span>
+        <span>
+          Tiền hàng <strong><%= vnd(s.subtotal) %></strong> ·
+          Hoa hồng <%= Number(s.commission_rate) %>%: <strong><%= vnd(s.commission_amount) %></strong> ·
+          Shop nhận <strong class="text-success"><%= vnd(Number(s.subtotal) - Number(s.commission_amount)) %></strong>
+        </span>
+      </div>
+      <% if (s.status === 'pending' || s.status === 'confirmed') { %>
+        <form method="POST" action="/admin/orders/<%= order.id %>/suborders/<%= s.id %>/cancel" class="mt-2" data-confirm="Hủy phần đơn này của shop? Hàng sẽ được hoàn lại kho." data-confirm-label="Hủy đơn">
+          <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle"></i> Hủy đơn của shop này</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+<% }) %>
+
+<div class="pcard mb-4">
+  <div class="pcard-body">
+    <div class="d-flex justify-content-between"><span class="text-muted">Tiền hàng</span><span><%= vnd(order.subtotal) %></span></div>
+    <div class="d-flex justify-content-between"><span class="text-muted">Phí vận chuyển</span><span><%= vnd(order.shipping_fee) %></span></div>
+    <% if (Number(order.discount) > 0) { %>
+      <div class="d-flex justify-content-between"><span class="text-muted">Giảm giá</span><span>-<%= vnd(order.discount) %></span></div>
+    <% } %>
+    <hr class="my-2">
+    <div class="d-flex justify-content-between fs-5"><strong>Khách thanh toán</strong><strong class="text-danger"><%= vnd(order.total_amount) %></strong></div>
+  </div>
+</div>
+<%- include('../partials/panel-end') %>

@@ -1,0 +1,124 @@
+<%
+  const isAdmin = panel === 'admin';
+  const pageSub = typeof subtitle !== 'undefined' ? subtitle : '';
+  const pageActions = typeof actions !== 'undefined' ? actions : '';
+  const okText = (typeof msg !== 'undefined' && msg) ? msg : null;
+  const errText = (typeof err !== 'undefined' && err) ? err : ((typeof error !== 'undefined' && error) ? error : null);
+
+  let groups;
+  if (isAdmin) {
+    groups = [
+      { title: '', items: [['dashboard', '/admin', 'Tổng quan', 'bi-speedometer2', 0]] },
+      { title: 'Hàng hóa', items: [
+        ['products', '/admin/products', 'Sản phẩm', 'bi-box-seam', pending.products],
+        ['categories', '/admin/categories', 'Danh mục', 'bi-diagram-3', pending.categories]] },
+      { title: 'Kinh doanh', items: [
+        ['orders', '/admin/orders', 'Đơn hàng', 'bi-receipt', 0],
+        ['payouts', '/admin/payouts', 'Thanh toán shop', 'bi-cash-coin', 0]] },
+      { title: 'Cộng đồng', items: [
+        ['shops', '/admin/shops', 'Cửa hàng', 'bi-shop', pending.shops],
+        ['reviews', '/admin/reviews', 'Đánh giá', 'bi-star', 0],
+        ['users', '/admin/users', 'Người dùng', 'bi-people', 0]] },
+    ];
+  } else {
+    groups = [
+      { title: '', items: [['dashboard', '/seller', 'Tổng quan', 'bi-speedometer2', 0]] },
+      { title: 'Bán hàng', items: [
+        ['products', '/seller/products', 'Sản phẩm', 'bi-box-seam', sellerBadges.rejected],
+        ['categories', '/seller/categories', 'Danh mục', 'bi-diagram-3', 0],
+        ['orders', '/seller/orders', 'Đơn hàng', 'bi-receipt', sellerBadges.pendingOrders],
+        ['payment', '/seller/payment', 'Thanh toán', 'bi-bank', 0]] },
+    ];
+  }
+  const locked = (key) => !isAdmin && shop.status !== 'approved' && key !== 'dashboard';
+  const whoName = isAdmin ? admin.full_name : user.full_name;
+%><!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · <%= isAdmin ? 'Quản trị' : 'Kênh người bán' %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/panel.css" rel="stylesheet">
+</head>
+<body class="panel theme-<%= panel %>">
+
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="<%= isAdmin ? '/admin' : '/seller' %>">
+    <span class="brand-logo"><i class="bi <%= isAdmin ? 'bi-shield-check' : 'bi-shop-window' %>"></i></span>
+    <span>
+      <%= isAdmin ? 'Marketplace' : 'Kênh người bán' %>
+      <small class="d-block"><%= isAdmin ? 'Trang quản trị' : shop.shop_name %></small>
+    </span>
+  </a>
+  <nav class="pt-2">
+    <% groups.forEach(g => { %>
+      <% if (g.title) { %><div class="side-group"><%= g.title %></div><% } %>
+      <% g.items.forEach(it => { %>
+        <a class="side-link <%= active === it[0] ? 'active' : '' %> <%= locked(it[0]) ? 'disabled' : '' %>" href="<%= it[1] %>">
+          <i class="bi <%= it[3] %>"></i><span><%= it[2] %></span><% if (it[4] > 0) { %><span class="count"><%= it[4] %></span><% } %>
+        </a>
+      <% }) %>
+    <% }) %>
+  </nav>
+  <div class="side-foot">
+    <% if (isAdmin) { %>
+      <i class="bi bi-person-circle"></i> <%= admin.email %>
+    <% } else { %>
+      Trạng thái shop:
+      <span class="pill pill-<%= shopBadge[shop.status] %> ms-1"><%= shopStatusLabel[shop.status] %></span>
+    <% } %>
+  </div>
+</aside>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="main">
+  <header class="topbar">
+    <button class="btn btn-light border d-lg-none" id="sideToggle" type="button" aria-label="Mở menu"><i class="bi bi-list"></i></button>
+    <div class="fw-semibold text-muted d-none d-md-block"><%= title %></div>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <% if (!isAdmin && shop.status === 'approved') { %>
+        <a href="/shop/<%= shop.slug %>" target="_blank" class="btn btn-sm btn-light border"><i class="bi bi-eye"></i> <span class="d-none d-sm-inline">Xem cửa hàng</span></a>
+      <% } %>
+      <a href="/" target="_blank" class="btn btn-sm btn-light border"><i class="bi bi-box-arrow-up-right"></i> <span class="d-none d-sm-inline"><%= isAdmin ? 'Xem trang web' : 'Trang mua sắm' %></span></a>
+      <div class="dropdown">
+        <button class="btn btn-sm btn-light border d-flex align-items-center gap-2" data-bs-toggle="dropdown" type="button">
+          <span class="avatar avatar-sm <%= placeClass(isAdmin ? admin.id : user.id) %>"><%= initial(whoName) %></span>
+          <span class="d-none d-sm-inline"><%= whoName %></span><i class="bi bi-chevron-down small"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <% if (!isAdmin) { %><li><a class="dropdown-item" href="/account"><i class="bi bi-person me-2"></i>Tài khoản của tôi</a></li><li><hr class="dropdown-divider"></li><% } %>
+          <li>
+            <form action="<%= isAdmin ? '/admin/logout' : '/logout' %>" method="POST" class="m-0">
+              <button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <% if (okText || errText) { %>
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+      <% if (okText) { %>
+        <div class="toast align-items-center text-bg-success border-0" role="alert"><div class="d-flex">
+          <div class="toast-body"><i class="bi bi-check-circle me-2"></i><%= okText %></div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div>
+      <% } %>
+      <% if (errText) { %>
+        <div class="toast align-items-center text-bg-danger border-0" role="alert"><div class="d-flex">
+          <div class="toast-body"><i class="bi bi-exclamation-circle me-2"></i><%= errText %></div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div>
+      <% } %>
+    </div>
+  <% } %>
+
+  <main class="content">
+    <div class="page-head">
+      <div>
+        <h1><%= title %></h1>
+        <% if (pageSub) { %><p><%= pageSub %></p><% } %>
+      </div>
+      <% if (pageActions) { %><div class="d-flex gap-2 flex-wrap"><%- pageActions %></div><% } %>
+    </div>

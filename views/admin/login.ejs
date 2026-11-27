@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập quản trị</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/panel.css" rel="stylesheet">
+</head>
+<body class="panel theme-admin login-page">
+  <div class="login-card">
+    <div class="text-center">
+      <div class="brand-logo"><i class="bi bi-shield-check"></i></div>
+      <h4 class="fw-bold mb-1">Quản trị Marketplace</h4>
+      <p class="text-muted mb-4">Đăng nhập để quản lý hệ thống</p>
+    </div>
+    <% if (error) { %><div class="alert alert-danger py-2 small"><i class="bi bi-exclamation-circle me-1"></i><%= error %></div><% } %>
+    <form method="POST" action="/admin/login">
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
+          <input type="email" name="email" class="form-control" value="<%= email %>" required autofocus>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label">Mật khẩu</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+          <input type="password" name="password" class="form-control" required>
+        </div>
+      </div>
+      <button class="btn btn-primary w-100 py-2">Đăng nhập</button>
+    </form>
+    <a href="/" class="d-block text-center mt-4 small text-decoration-none"><i class="bi bi-arrow-left"></i> Về trang web</a>
+  </div>
+</body>
+</html>

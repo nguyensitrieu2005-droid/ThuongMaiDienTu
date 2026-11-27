@@ -1,77 +1,77 @@
-<%- include('partials/head', { title: 'Tài khoản của tôi' }) %>
-<div class="container" style="max-width: 900px;">
-  <h4 class="mb-3">Tài khoản của tôi</h4>
-  <% if (ok) { %><div class="alert alert-success py-2"><%= ok %></div><% } %>
-  <% if (err) { %><div class="alert alert-danger py-2"><%= err %></div><% } %>
+<%- include('partials/head', { title: 'Tài khoản của tôi | Marketplace' }) %>
+<div class="sp-container sp-page">
+  <div class="sp-acc">
+    <aside>
+      <div class="sp-acc-user">
+        <div class="av"><%= initial(me.full_name) %></div>
+        <div style="min-width: 0;"><div class="fw-medium text-truncate"><%= me.full_name %></div><div class="small text-muted"><i class="bi bi-pencil"></i> Sửa hồ sơ</div></div>
+      </div>
+      <nav class="sp-acc-nav" id="accTabs">
+        <a class="active" data-bs-toggle="tab" data-bs-target="#tabProfile"><i class="bi bi-person"></i> Hồ sơ</a>
+        <a data-bs-toggle="tab" data-bs-target="#tabAddress"><i class="bi bi-geo-alt"></i> Địa chỉ</a>
+        <a data-bs-toggle="tab" data-bs-target="#tabPassword"><i class="bi bi-lock"></i> Đổi mật khẩu</a>
+        <a href="/orders"><i class="bi bi-receipt"></i> Đơn mua</a>
+        <a href="/cart"><i class="bi bi-cart3"></i> Giỏ hàng</a>
+      </nav>
+    </aside>
 
-  <div class="row g-3 mb-3">
-    <div class="col-md-6">
-      <div class="card shadow-sm h-100"><div class="card-body">
-        <h6>Thông tin cá nhân</h6>
-        <form method="POST" action="/account/profile">
-          <div class="mb-2"><label class="form-label small">Email</label>
-            <input class="form-control form-control-sm" value="<%= me.email %>" disabled></div>
-          <div class="mb-2"><label class="form-label small">Họ và tên</label>
-            <input name="full_name" class="form-control form-control-sm" value="<%= me.full_name %>" required></div>
-          <div class="mb-3"><label class="form-label small">Số điện thoại</label>
-            <input name="phone" class="form-control form-control-sm" value="<%= me.phone || '' %>"></div>
-          <button class="btn btn-sm btn-primary">Lưu thay đổi</button>
+    <div class="sp-box tab-content">
+      <div class="tab-pane fade show active p-4" id="tabProfile">
+        <h5 class="mb-1">Hồ sơ của tôi</h5>
+        <div class="text-muted mb-4">Quản lý thông tin hồ sơ để bảo mật tài khoản</div>
+        <form method="POST" action="/account/profile" style="max-width: 640px;">
+          <div class="sp-form-row"><label>Email</label><input class="form-control" value="<%= me.email %>" disabled></div>
+          <div class="sp-form-row"><label>Họ và tên</label><input name="full_name" class="form-control" value="<%= me.full_name %>" required></div>
+          <div class="sp-form-row"><label>Số điện thoại</label><input name="phone" class="form-control" value="<%= me.phone || '' %>"></div>
+          <div class="sp-form-row"><label>Ngày tham gia</label><div><%= new Date(me.created_at).toLocaleDateString('vi-VN') %></div></div>
+          <div class="sp-form-row"><span></span><button class="sp-btn sp-btn-primary" style="width: 120px;">Lưu</button></div>
         </form>
-      </div></div>
-    </div>
-    <div class="col-md-6">
-      <div class="card shadow-sm h-100"><div class="card-body">
-        <h6>Đổi mật khẩu</h6>
-        <form method="POST" action="/account/password">
-          <div class="mb-2"><label class="form-label small">Mật khẩu hiện tại</label>
-            <input type="password" name="old_password" class="form-control form-control-sm" required></div>
-          <div class="mb-2"><label class="form-label small">Mật khẩu mới</label>
-            <input type="password" name="new_password" minlength="6" class="form-control form-control-sm" required></div>
-          <div class="mb-3"><label class="form-label small">Nhập lại mật khẩu mới</label>
-            <input type="password" name="confirm" class="form-control form-control-sm" required></div>
-          <button class="btn btn-sm btn-primary">Đổi mật khẩu</button>
+      </div>
+
+      <div class="tab-pane fade p-4" id="tabAddress">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">Địa chỉ của tôi</h5>
+          <a class="sp-btn sp-btn-primary sp-btn-sm" data-bs-toggle="collapse" href="#newAddress"><i class="bi bi-plus-lg"></i> Thêm địa chỉ mới</a>
+        </div>
+        <div class="collapse mb-4 p-3" id="newAddress" style="background: #fafafa;">
+          <form method="POST" action="/account/addresses" class="row g-2">
+            <div class="col-md-6"><input name="recipient_name" class="form-control" placeholder="Họ và tên" required></div>
+            <div class="col-md-6"><input name="phone" class="form-control" placeholder="Số điện thoại" required></div>
+            <div class="col-md-4"><input name="province" class="form-control" placeholder="Tỉnh/Thành phố" required></div>
+            <div class="col-md-4"><input name="district" class="form-control" placeholder="Quận/Huyện" required></div>
+            <div class="col-md-4"><input name="ward" class="form-control" placeholder="Phường/Xã" required></div>
+            <div class="col-12"><input name="street" class="form-control" placeholder="Số nhà, tên đường" required></div>
+            <div class="col-12 form-check ms-1"><input class="form-check-input" type="checkbox" name="is_default" value="1" id="isDef"><label class="form-check-label" for="isDef">Đặt làm địa chỉ mặc định</label></div>
+            <div class="col-12"><button class="sp-btn sp-btn-primary sp-btn-sm">Lưu địa chỉ</button></div>
+          </form>
+        </div>
+        <% if (!addresses.length) { %><div class="sp-empty" style="padding: 40px 20px;"><i class="bi bi-geo-alt" style="font-size: 50px;"></i>Bạn chưa lưu địa chỉ nào.</div><% } %>
+        <% addresses.forEach(a => { %>
+          <div class="d-flex justify-content-between align-items-start gap-3 py-3" style="border-bottom: 1px solid #f0f0f0;">
+            <div>
+              <strong><%= a.recipient_name %></strong> <span class="text-muted">| <%= a.phone %></span>
+              <% if (a.is_default) { %><span class="badge text-bg-danger ms-1">Mặc định</span><% } %>
+              <div class="text-muted"><%= a.street %>, <%= a.ward %>, <%= a.district %>, <%= a.province %></div>
+            </div>
+            <div class="d-flex gap-2">
+              <% if (!a.is_default) { %><form method="POST" action="/account/addresses/<%= a.id %>/default" class="m-0"><button class="sp-btn sp-btn-light sp-btn-sm">Đặt mặc định</button></form><% } %>
+              <form method="POST" action="/account/addresses/<%= a.id %>/delete" class="m-0" onsubmit="return confirm('Xóa địa chỉ này?')"><button class="sp-btn sp-btn-light sp-btn-sm">Xóa</button></form>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="tab-pane fade p-4" id="tabPassword">
+        <h5 class="mb-1">Đổi mật khẩu</h5>
+        <div class="text-muted mb-4">Để bảo mật tài khoản, vui lòng không chia sẻ mật khẩu cho người khác</div>
+        <form method="POST" action="/account/password" style="max-width: 640px;">
+          <div class="sp-form-row"><label>Mật khẩu hiện tại</label><input type="password" name="old_password" class="form-control" required></div>
+          <div class="sp-form-row"><label>Mật khẩu mới</label><input type="password" name="new_password" minlength="6" class="form-control" required></div>
+          <div class="sp-form-row"><label>Nhập lại mật khẩu</label><input type="password" name="confirm" class="form-control" required></div>
+          <div class="sp-form-row"><span></span><button class="sp-btn sp-btn-primary" style="width: 160px;">Xác nhận</button></div>
         </form>
-      </div></div>
+      </div>
     </div>
   </div>
-
-  <div class="card shadow-sm mb-5"><div class="card-body">
-    <h6>Sổ địa chỉ</h6>
-    <% if (!addresses.length) { %><p class="text-muted">Bạn chưa lưu địa chỉ nào.</p><% } %>
-    <% addresses.forEach(a => { %>
-      <div class="border rounded p-3 mb-2 d-flex justify-content-between align-items-start gap-2">
-        <div>
-          <strong><%= a.recipient_name %></strong> · <%= a.phone %>
-          <% if (a.is_default) { %><span class="badge text-bg-primary ms-1">Mặc định</span><% } %><br>
-          <small class="text-muted"><%= a.street %>, <%= a.ward %>, <%= a.district %>, <%= a.province %></small>
-        </div>
-        <div class="d-flex gap-1">
-          <% if (!a.is_default) { %>
-            <form method="POST" action="/account/addresses/<%= a.id %>/default" class="m-0">
-              <button class="btn btn-sm btn-outline-primary">Đặt mặc định</button></form>
-          <% } %>
-          <form method="POST" action="/account/addresses/<%= a.id %>/delete" class="m-0" onsubmit="return confirm('Xóa địa chỉ này?')">
-            <button class="btn btn-sm btn-outline-danger">Xóa</button></form>
-        </div>
-      </div>
-    <% }) %>
-
-    <details class="mt-3">
-      <summary class="btn btn-sm btn-outline-secondary">+ Thêm địa chỉ mới</summary>
-      <form method="POST" action="/account/addresses" class="row g-2 mt-2">
-        <div class="col-md-6"><input name="recipient_name" class="form-control form-control-sm" placeholder="Người nhận" required></div>
-        <div class="col-md-6"><input name="phone" class="form-control form-control-sm" placeholder="Số điện thoại" required></div>
-        <div class="col-md-4"><input name="province" class="form-control form-control-sm" placeholder="Tỉnh/Thành phố" required></div>
-        <div class="col-md-4"><input name="district" class="form-control form-control-sm" placeholder="Quận/Huyện" required></div>
-        <div class="col-md-4"><input name="ward" class="form-control form-control-sm" placeholder="Phường/Xã" required></div>
-        <div class="col-12"><input name="street" class="form-control form-control-sm" placeholder="Số nhà, tên đường" required></div>
-        <div class="col-12 form-check ms-1">
-          <input class="form-check-input" type="checkbox" name="is_default" value="1" id="isDef">
-          <label class="form-check-label small" for="isDef">Đặt làm địa chỉ mặc định</label>
-        </div>
-        <div class="col-12"><button class="btn btn-sm btn-primary">Lưu địa chỉ</button></div>
-      </form>
-    </details>
-  </div></div>
 </div>
 <%- include('partials/foot') %>

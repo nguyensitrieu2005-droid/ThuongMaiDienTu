@@ -1,0 +1,67 @@
+<%- include('partials/head', { title: 'Thanh toán đơn ' + order.order_code + ' | Marketplace' }) %>
+<%
+  const active = subs.filter(s => s.status !== 'cancelled');
+  const allPaid = active.length > 0 && active.every(s => s.pay_status === 'paid');
+%>
+<div class="sp-container sp-page" id="spPay" data-order="<%= order.id %>">
+  <div class="sp-crumb"><a href="/orders">Đơn mua</a><i class="bi bi-chevron-right"></i><span class="text-dark">Thanh toán đơn <%= order.order_code %></span></div>
+
+  <div id="spAllPaid" class="sp-box text-center p-4 mb-3 <%= allPaid ? '' : 'd-none' %>">
+    <div class="sp-okmark"><i class="bi bi-check-lg"></i></div>
+    <div class="fs-5 fw-medium">Thanh toán thành công!</div>
+    <div class="text-muted mb-3">Các cửa hàng đã nhận được tiền chuyển khoản của bạn và sẽ xử lý đơn hàng.</div>
+    <a href="/orders/<%= order.id %>?success=1" class="sp-btn sp-btn-primary">Xem đơn hàng</a>
+    <a href="/" class="sp-btn sp-btn-light ms-2">Tiếp tục mua sắm</a>
+  </div>
+
+  <div id="spWaiting" class="sp-box p-3 mb-3 d-flex align-items-center gap-3 flex-wrap <%= allPaid ? 'd-none' : '' %>">
+    <span class="sp-spin"></span>
+    <div style="flex: 1; min-width: 240px;">
+      <strong>Đang chờ thanh toán...</strong>
+      <div class="small text-muted">Quét mã QR bằng ứng dụng ngân hàng, giữ nguyên số tiền và nội dung chuyển khoản. Trang sẽ tự cập nhật ngay khi cửa hàng nhận được tiền.</div>
+    </div>
+    <div class="text-end small">Tổng cần thanh toán<div class="sp-miniprice fs-5"><%= money(order.total_amount) %></div></div>
+  </div>
+
+  <% if (subs.length > 1) { %>
+    <div class="alert alert-warning small"><i class="bi bi-info-circle"></i> Đơn hàng có <strong><%= subs.length %> cửa hàng</strong>, mỗi cửa hàng có một mã QR riêng. Bạn cần chuyển khoản cho từng cửa hàng theo đúng số tiền và nội dung ghi trên mã.</div>
+  <% } %>
+
+  <div class="row g-3 mb-4">
+    <% subs.forEach(s => { %>
+      <div class="col-lg-6">
+        <div class="sp-box sp-paycard <%= s.pay_status === 'paid' ? 'is-paid' : '' %>" data-sub="<%= s.id %>" data-shop="<%= s.shop_name %>">
+          <div class="sp-cart-shop">
+            <i class="bi bi-shop"></i><a href="/shop/<%= s.shop_slug %>"><%= s.shop_name %></a>
+            <span class="ms-auto small text-muted" data-state><%= s.pay_status === 'paid' ? 'Đã thanh toán' : (s.status === 'cancelled' ? 'Đã hủy' : 'Chờ thanh toán') %></span>
+          </div>
+          <div class="p-4">
+            <% if (s.status === 'cancelled') { %>
+              <div class="sp-empty" style="padding: 30px 10px;"><i class="bi bi-x-circle" style="font-size: 50px;"></i>Phần đơn hàng này đã bị hủy.</div>
+            <% } else { %>
+              <img src="<%= s.qr_url %>" alt="Mã QR thanh toán cho <%= s.shop_name %>" class="qr mb-3" loading="lazy">
+              <div class="row-copy"><span class="k">Ngân hàng</span><span class="v"><%= s.bank_name %></span></div>
+              <div class="row-copy"><span class="k">Số tài khoản</span><span class="v"><%= s.bank_account_no %><button type="button" class="sp-copy" data-copy="<%= s.bank_account_no %>">Sao chép</button></span></div>
+              <div class="row-copy"><span class="k">Chủ tài khoản</span><span class="v"><%= s.bank_account_name %></span></div>
+              <div class="row-copy"><span class="k">Số tiền</span><span class="v sp-miniprice"><%= money(s.pay_amount) %><button type="button" class="sp-copy" data-copy="<%= Math.round(Number(s.pay_amount)) %>">Sao chép</button></span></div>
+              <div class="row-copy"><span class="k">Nội dung</span><span class="v"><%= s.pay_code %><button type="button" class="sp-copy" data-copy="<%= s.pay_code %>">Sao chép</button></span></div>
+              <div class="small text-muted mt-2">Vui lòng ghi đúng nội dung <strong><%= s.pay_code %></strong> để cửa hàng nhận diện đơn của bạn.</div>
+            <% } %>
+          </div>
+          <div class="sp-paid-cover">
+            <div class="sp-okmark"><i class="bi bi-check-lg"></i></div>
+            <div class="fs-6 fw-medium">Cửa hàng đã nhận được thanh toán</div>
+            <div class="sp-miniprice fs-5"><%= money(s.pay_amount) %></div>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+  <div class="text-center mb-3">
+    <a href="/orders/<%= order.id %>" class="sp-link">Xem chi tiết đơn hàng</a>
+    <span class="text-muted mx-2">·</span>
+    <span class="text-muted small">Bạn có thể đóng trang này và quay lại thanh toán sau từ mục "Đơn mua".</span>
+  </div>
+  <script src="/js/pay.js" defer></script>
+</div>
+<%- include('partials/foot') %>

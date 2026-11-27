@@ -1,0 +1,83 @@
+<%- include('../partials/panel-start', { panel: 'admin', active: 'products', title: 'Sản phẩm', subtitle: 'Tất cả sản phẩm của mọi cửa hàng. Xem chi tiết rồi duyệt hoặc từ chối.' }) %>
+<%
+  const tabs = [['all', 'Tất cả', counts.all], ['pending', 'Chờ duyệt', counts.pending], ['approved', 'Đã duyệt', counts.approved], ['rejected', 'Bị từ chối', counts.rejected]];
+  const current = filter || 'all';
+  const qs = (over) => {
+    const p = Object.assign({ status: current, q: keyword, shop: shopId || '', page: 1 }, over);
+    const parts = [];
+    Object.keys(p).forEach((k) => {
+      const v = p[k];
+      if (v === '' || v === null || v === undefined) return;
+      if (k === 'status' && v === 'all') return;
+      if (k === 'page' && Number(v) === 1) return;
+      parts.push(k + '=' + encodeURIComponent(v));
+    });
+    return '/admin/products' + (parts.length ? '?' + parts.join('&') : '');
+  };
+%>
+<div class="seg mb-3">
+  <% tabs.forEach(t => { %><a href="<%= qs({ status: t[0] }) %>" class="<%= current === t[0] ? 'active' : '' %>"><%= t[1] %> <span class="n"><%= t[2] %></span></a><% }) %>
+</div>
+
+<form method="GET" action="/admin/products" class="pcard filter-bar mb-3">
+  <input type="hidden" name="status" value="<%= current %>">
+  <select name="shop" class="form-select form-select-sm" style="max-width: 240px;">
+    <option value="">Tất cả cửa hàng</option>
+    <% shops.forEach(s => { %><option value="<%= s.id %>" <%= Number(s.id) === Number(shopId) ? 'selected' : '' %>><%= s.shop_name %></option><% }) %>
+  </select>
+  <input name="q" value="<%= keyword %>" class="form-control form-control-sm" style="max-width: 320px;" placeholder="Tìm theo tên sản phẩm hoặc cửa hàng">
+  <button class="btn btn-sm btn-primary"><i class="bi bi-funnel"></i> Lọc</button>
+  <a href="/admin/products" class="btn btn-sm btn-light border">Xóa lọc</a>
+  <span class="ms-auto small text-muted">Tổng <strong><%= total %></strong> sản phẩm<% if (totalPages > 1) { %> · trang <%= page %>/<%= totalPages %><% } %></span>
+</form>
+
+<div class="pcard">
+  <% if (!products.length) { %>
+    <div class="empty"><i class="bi bi-box-seam"></i>Không có sản phẩm nào</div>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-modern">
+        <thead><tr><th>Sản phẩm</th><th>Cửa hàng</th><th>Danh mục</th><th>Giá</th><th>Tồn</th><th>Duyệt</th><th class="text-end"></th></tr></thead>
+        <tbody>
+          <% products.forEach(p => { %>
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <% if (p.image_url) { %><img src="<%= p.image_url %>" alt="" class="thumb"><% } else { %><span class="thumb thumb-ph"><i class="bi bi-image"></i></span><% } %>
+                  <div>
+                    <a href="/admin/products/<%= p.id %>" class="lnk"><%= p.name %></a>
+                    <div class="small text-muted"><%= p.variant_count %> phiên bản · <%= new Date(p.created_at).toLocaleDateString('vi-VN') %> · <%= productStatus[p.status] %></div>
+                  </div>
+                </div>
+              </td>
+              <td><a href="<%= qs({ shop: p.shop_id }) %>" class="lnk fw-normal"><%= p.shop_name %></a></td>
+              <td>
+                <%= p.category %>
+                <% if (p.category_status !== 'approved') { %><div><span class="pill pill-<%= approvalBadge[p.category_status] %>">Danh mục <%= approvalLabel[p.category_status].toLowerCase() %></span></div><% } %>
+              </td>
+              <td class="small"><% if (p.min_price) { %><%= vnd(p.min_price) %><% if (Number(p.max_price) !== Number(p.min_price)) { %> – <%= vnd(p.max_price) %><% } %><% } else { %>-<% } %></td>
+              <td><%= p.stock %></td>
+              <td>
+                <span class="pill pill-<%= approvalBadge[p.approval_status] %>"><%= approvalLabel[p.approval_status] %></span>
+                <% if (p.approval_status === 'rejected' && p.reject_reason) { %><div class="small text-muted mt-1"><%= p.reject_reason %></div><% } %>
+              </td>
+              <td class="text-end">
+                <div class="d-flex gap-1 justify-content-end">
+                  <a href="/admin/products/<%= p.id %>" class="btn btn-sm btn-light border">Xem</a>
+                  <% if (p.approval_status !== 'approved') { %>
+                    <form method="POST" action="/admin/products/<%= p.id %>/approve" class="m-0">
+                      <input type="hidden" name="back" value="list">
+                      <button class="btn btn-sm btn-success"><i class="bi bi-check2"></i> Duyệt</button>
+                    </form>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/pager', { page, totalPages, qs }) %>
+<%- include('../partials/panel-end') %>

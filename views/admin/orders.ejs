@@ -1,0 +1,67 @@
+<%- include('../partials/panel-start', { panel: 'admin', active: 'orders', title: 'Đơn hàng', subtitle: 'Toàn bộ đơn hàng trên sàn, thu tiền và xử lý tranh chấp' }) %>
+<%
+  const payTabs = [['all', 'Tất cả', counts.all], ['unpaid', 'Chưa thanh toán', counts.unpaid], ['paid', 'Đã thanh toán', counts.paid], ['refunded', 'Đã hoàn tiền', counts.refunded], ['failed', 'Thất bại', counts.failed]];
+  const curPay = pay || 'all';
+  const payBadge = { unpaid: 'warning', paid: 'success', refunded: 'secondary', failed: 'danger' };
+  const qs = (over) => {
+    const p = Object.assign({ pay: curPay, sub: sub, shop: shopId || '', q: keyword, page: 1 }, over);
+    const parts = [];
+    Object.keys(p).forEach((k) => {
+      const v = p[k];
+      if (v === '' || v === null || v === undefined) return;
+      if (k === 'pay' && v === 'all') return;
+      if (k === 'page' && Number(v) === 1) return;
+      parts.push(k + '=' + encodeURIComponent(v));
+    });
+    return '/admin/orders' + (parts.length ? '?' + parts.join('&') : '');
+  };
+%>
+<div class="seg mb-3">
+  <% payTabs.forEach(t => { %><a href="<%= qs({ pay: t[0] }) %>" class="<%= curPay === t[0] ? 'active' : '' %>"><%= t[1] %> <span class="n"><%= t[2] %></span></a><% }) %>
+</div>
+
+<form method="GET" action="/admin/orders" class="pcard filter-bar mb-3">
+  <input type="hidden" name="pay" value="<%= curPay %>">
+  <select name="sub" class="form-select form-select-sm" style="max-width: 210px;">
+    <option value="">Mọi trạng thái giao hàng</option>
+    <% Object.entries(suborderStatus).forEach(([k, label]) => { %><option value="<%= k %>" <%= sub === k ? 'selected' : '' %>><%= label %></option><% }) %>
+  </select>
+  <select name="shop" class="form-select form-select-sm" style="max-width: 210px;">
+    <option value="">Tất cả cửa hàng</option>
+    <% shops.forEach(s => { %><option value="<%= s.id %>" <%= Number(s.id) === Number(shopId) ? 'selected' : '' %>><%= s.shop_name %></option><% }) %>
+  </select>
+  <input name="q" value="<%= keyword %>" class="form-control form-control-sm" style="max-width: 280px;" placeholder="Mã đơn, tên hoặc email khách">
+  <button class="btn btn-sm btn-primary"><i class="bi bi-funnel"></i> Lọc</button>
+  <a href="/admin/orders" class="btn btn-sm btn-light border">Xóa lọc</a>
+  <span class="ms-auto small text-muted">Tổng <strong><%= total %></strong> đơn<% if (totalPages > 1) { %> · trang <%= page %>/<%= totalPages %><% } %></span>
+</form>
+
+<div class="pcard">
+  <% if (!orders.length) { %>
+    <div class="empty"><i class="bi bi-receipt"></i>Không có đơn hàng nào</div>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-modern">
+        <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Cửa hàng</th><th>Giao hàng</th><th>Thanh toán</th><th class="text-end">Tổng tiền</th></tr></thead>
+        <tbody>
+          <% orders.forEach(o => { %>
+            <tr>
+              <td><a href="/admin/orders/<%= o.id %>" class="lnk"><%= o.order_code %></a><div class="small text-muted"><%= new Date(o.created_at).toLocaleString('vi-VN') %></div></td>
+              <td><%= o.full_name %><div class="small text-muted"><%= o.email %></div></td>
+              <td class="small"><%= o.shop_names || '-' %></td>
+              <td>
+                <% String(o.sub_statuses || '').split(',').filter(Boolean).forEach(st => { %>
+                  <span class="pill pill-<%= statusBadge[st] %>"><%= suborderStatus[st] %></span>
+                <% }) %>
+              </td>
+              <td><span class="pill pill-<%= payBadge[o.pay_status || 'unpaid'] %>"><%= paymentStatus[o.pay_status || 'unpaid'] %></span><div class="small text-muted mt-1"><%= paymentMethod[o.method] || '' %></div></td>
+              <td class="text-end fw-bold"><%= vnd(o.total_amount) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/pager', { page, totalPages, qs }) %>
+<%- include('../partials/panel-end') %>

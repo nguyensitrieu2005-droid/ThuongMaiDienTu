@@ -1,0 +1,97 @@
+<%- include('../partials/panel-start', { panel: 'admin', active: 'products', title: product.name, subtitle: 'Cửa hàng: ' + product.shop_name, actions: '<a href="/admin/products" class="btn btn-light border"><i class="bi bi-arrow-left"></i> Danh sách sản phẩm</a>' }) %>
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+
+    <div class="pcard mb-3">
+      <div class="pcard-head">Thông tin sản phẩm</div>
+      <div class="pcard-body">
+        <dl class="kv">
+          <dt>Danh mục</dt>
+          <dd><%= product.category %> <% if (product.category_status !== 'approved') { %><span class="pill pill-<%= approvalBadge[product.category_status] %> ms-1">Danh mục <%= approvalLabel[product.category_status].toLowerCase() %></span><% } %></dd>
+          <dt>Thương hiệu</dt><dd><%= product.brand || '-' %></dd>
+          <dt>Trạng thái bán</dt><dd><%= productStatus[product.status] %></dd>
+          <dt>Đã bán</dt><dd><%= sold %> sản phẩm</dd>
+          <dt>Đánh giá</dt><dd><%= Number(rv.n) > 0 ? stars(rv.avg) + ' ' + rv.avg + '/5 (' + rv.n + ' đánh giá)' : 'Chưa có đánh giá' %></dd>
+          <dt>Mô tả</dt><dd style="white-space: pre-line;"><%= product.description || 'Không có mô tả.' %></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="pcard mb-3">
+      <div class="pcard-head"><span>Các phiên bản</span><span class="pill pill-secondary"><%= variants.length %></span></div>
+      <div class="table-responsive">
+        <table class="table table-modern">
+          <thead><tr><th>Phiên bản</th><th>SKU</th><th class="text-end">Giá</th><th class="text-end">Tồn kho</th></tr></thead>
+          <tbody>
+            <% variants.forEach(v => { %>
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <% if (v.image_url) { %><img src="<%= v.image_url %>" alt="" class="thumb"><% } else { %><span class="thumb thumb-ph"><i class="bi bi-image"></i></span><% } %>
+                    <span class="fw-semibold"><%= Object.values(v.attributes || {}).join(' / ') || 'Mặc định' %></span>
+                  </div>
+                </td>
+                <td class="text-muted small"><%= v.sku %></td>
+                <td class="text-end"><%= vnd(v.price) %></td>
+                <td class="text-end"><%= v.stock_quantity %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-head"><span>Đánh giá gần đây</span><a href="/admin/reviews?product=<%= product.id %>" class="small fw-normal text-decoration-none">Xem tất cả và kiểm duyệt</a></div>
+      <% if (!reviews.length) { %>
+        <div class="empty"><i class="bi bi-chat-square-text"></i>Chưa có đánh giá</div>
+      <% } else { %>
+        <div class="list-group list-group-flush">
+          <% reviews.forEach(r => { %>
+            <div class="list-group-item px-4 py-3">
+              <div><span class="text-warning"><%= stars(r.rating) %></span> <strong class="ms-1"><%= r.full_name %></strong>
+                <small class="text-muted ms-2"><%= new Date(r.created_at).toLocaleDateString('vi-VN') %></small></div>
+              <% if (r.comment) { %><div class="mt-1"><%= r.comment %></div><% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="pcard" style="position: sticky; top: 78px;">
+      <div class="pcard-head"><span>Quyết định duyệt</span><span class="pill pill-<%= approvalBadge[product.approval_status] %>"><%= approvalLabel[product.approval_status] %></span></div>
+      <div class="pcard-body">
+        <% if (product.approval_status === 'rejected' && product.reject_reason) { %>
+          <div class="alert alert-danger py-2 small"><strong>Đã từ chối:</strong> <%= product.reject_reason %></div>
+        <% } %>
+        <% if (product.category_status !== 'approved') { %>
+          <div class="alert alert-info py-2 small">Danh mục <strong><%= product.category %></strong> đang <%= approvalLabel[product.category_status].toLowerCase() %>, sản phẩm chưa hiển thị cho khách cho tới khi danh mục được duyệt. <a href="/admin/categories">Đi tới Danh mục</a></div>
+        <% } %>
+
+        <dl class="kv mb-3" style="grid-template-columns: 90px 1fr;">
+          <dt>Cửa hàng</dt>
+          <dd><a href="/admin/products?shop=<%= product.shop_id %>" class="lnk"><%= product.shop_name %></a>
+            <span class="pill pill-<%= shopBadge[product.shop_status] %> ms-1"><%= shopStatusLabel[product.shop_status] %></span></dd>
+          <dt>Gửi lúc</dt><dd><%= new Date(product.created_at).toLocaleString('vi-VN') %></dd>
+          <% if (product.reviewed_at) { %><dt>Xử lý lúc</dt><dd><%= new Date(product.reviewed_at).toLocaleString('vi-VN') %></dd><% } %>
+        </dl>
+
+        <% if (product.approval_status !== 'approved') { %>
+          <form method="POST" action="/admin/products/<%= product.id %>/approve" class="mb-3">
+            <button class="btn btn-success w-100"><i class="bi bi-check2-circle"></i> Duyệt sản phẩm</button>
+          </form>
+        <% } %>
+        <% if (product.approval_status !== 'rejected') { %>
+          <form method="POST" action="/admin/products/<%= product.id %>/reject">
+            <label class="form-label">Từ chối kèm lý do</label>
+            <textarea name="reason" class="form-control mb-2" rows="2" maxlength="255" placeholder="VD: Hình ảnh không phù hợp, mô tả thiếu thông tin..." required></textarea>
+            <button class="btn btn-outline-danger w-100"><i class="bi bi-x-circle"></i> Từ chối</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/panel-end') %>

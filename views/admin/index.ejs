@@ -1,0 +1,120 @@
+<%- include('../partials/panel-start', { panel: 'admin', active: 'dashboard', title: 'Tổng quan', subtitle: 'Tình hình hoạt động của sàn thương mại điện tử' }) %>
+<%
+  const payBadge = { unpaid: 'warning', paid: 'success', refunded: 'secondary', failed: 'danger' };
+  const bigStats = [
+    ['Doanh số (đơn hoàn thành)', vnd(stats.gmv), 'bi-graph-up-arrow', 'ic-green'],
+    ['Hoa hồng sàn thu được', vnd(stats.commission), 'bi-percent', 'ic-indigo'],
+    ['Tổng đơn hàng', stats.orders, 'bi-receipt', 'ic-sky'],
+    ['Người dùng', stats.users, 'bi-people', 'ic-violet'],
+  ];
+  const smallStats = [
+    ['Cửa hàng hoạt động', stats.shopsApproved + ' / ' + stats.shops, 'bi-shop', 'ic-amber'],
+    ['Sản phẩm', stats.products, 'bi-box-seam', 'ic-slate'],
+    ['Chờ trả cho shop', vnd(stats.payoutPending), 'bi-hourglass-split', 'ic-rose'],
+    ['Đã trả cho shop', vnd(stats.payoutPaid), 'bi-check2-circle', 'ic-green'],
+    ['Hoa hồng chờ thu từ shop', vnd(stats.commissionToCollect), 'bi-cash-stack', 'ic-amber'],
+  ];
+  const todo = [
+    ['Cửa hàng chờ duyệt', pending.shops, '/admin/shops?status=pending', 'bi-shop', 'ic-amber'],
+    ['Sản phẩm chờ duyệt', pending.products, '/admin/products?status=pending', 'bi-box-seam', 'ic-amber'],
+    ['Danh mục đề xuất chờ duyệt', pending.categories, '/admin/categories', 'bi-diagram-3', 'ic-amber'],
+    ['Đơn chưa thu tiền', stats.unpaidOrders, '/admin/orders?pay=unpaid', 'bi-receipt', 'ic-sky'],
+    ['Khoản chờ trả cho shop', stats.payoutPendingCount, '/admin/payouts?status=pending', 'bi-cash-coin', 'ic-rose'],
+  ];
+  const todoTotal = todo.reduce((a, t) => a + Number(t[1]), 0);
+%>
+
+<div class="row g-3 mb-3">
+  <% bigStats.forEach(s => { %>
+    <div class="col-sm-6 col-xl-3">
+      <div class="pcard stat">
+        <div class="stat-icon <%= s[3] %>"><i class="bi <%= s[2] %>"></i></div>
+        <div><div class="stat-label"><%= s[0] %></div><div class="stat-value"><%= s[1] %></div></div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+<div class="row g-3 mb-4">
+  <% smallStats.forEach(s => { %>
+    <div class="col-sm-6 col-xl">
+      <div class="pcard stat stat-sm">
+        <div class="stat-icon <%= s[3] %>"><i class="bi <%= s[2] %>"></i></div>
+        <div><div class="stat-label"><%= s[0] %></div><div class="stat-value"><%= s[1] %></div></div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="pcard h-100">
+      <div class="pcard-head"><span>Đơn hàng 14 ngày qua</span><span class="small text-muted fw-normal">Số đơn và tiền hàng</span></div>
+      <div class="pcard-body"><div style="height: 290px;"><canvas data-chart="<%= JSON.stringify(chart) %>"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="pcard h-100">
+      <div class="pcard-head"><span>Cần xử lý</span><% if (todoTotal > 0) { %><span class="pill pill-danger"><%= todoTotal %> việc</span><% } %></div>
+      <% if (todoTotal === 0) { %>
+        <div class="empty"><i class="bi bi-check2-circle"></i>Không có việc nào cần xử lý</div>
+      <% } else { %>
+        <div class="list-group list-group-flush">
+          <% todo.forEach(t => { %>
+            <a href="<%= t[2] %>" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3 border-0 border-bottom">
+              <span class="stat-icon <%= t[4] %>" style="width: 38px; height: 38px; font-size: 1.05rem;"><i class="bi <%= t[3] %>"></i></span>
+              <span class="flex-grow-1 text-body"><%= t[0] %></span>
+              <span class="pill <%= Number(t[1]) > 0 ? 'pill-warning' : 'pill-secondary' %>"><%= t[1] %></span>
+            </a>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="pcard">
+      <div class="pcard-head"><span>Đơn hàng gần đây</span><a href="/admin/orders" class="small fw-normal text-decoration-none">Xem tất cả</a></div>
+      <% if (!recentOrders.length) { %>
+        <div class="empty"><i class="bi bi-receipt"></i>Chưa có đơn hàng nào</div>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-modern">
+            <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Thanh toán</th><th class="text-end">Tổng tiền</th><th>Thời gian</th></tr></thead>
+            <tbody>
+              <% recentOrders.forEach(o => { %>
+                <tr>
+                  <td><a href="/admin/orders/<%= o.id %>" class="lnk"><%= o.order_code %></a></td>
+                  <td><%= o.full_name %></td>
+                  <td><span class="pill pill-<%= payBadge[o.pay_status || 'unpaid'] %>"><%= paymentStatus[o.pay_status || 'unpaid'] %></span></td>
+                  <td class="text-end fw-semibold"><%= vnd(o.total_amount) %></td>
+                  <td class="text-muted small"><%= new Date(o.created_at).toLocaleString('vi-VN') %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="pcard h-100">
+      <div class="pcard-head"><span>Top cửa hàng</span><span class="small text-muted fw-normal">Theo doanh số</span></div>
+      <% if (!topShops.length) { %>
+        <div class="empty"><i class="bi bi-trophy"></i>Chưa có đơn hoàn thành</div>
+      <% } else { %>
+        <div class="list-group list-group-flush">
+          <% topShops.forEach((t, i) => { %>
+            <a href="/admin/products?shop=<%= t.id %>" class="list-group-item list-group-item-action d-flex align-items-center gap-3 border-0 border-bottom">
+              <span class="avatar avatar-sm <%= placeClass(t.id) %>"><%= i + 1 %></span>
+              <span class="flex-grow-1 text-body"><span class="fw-semibold d-block"><%= t.shop_name %></span><small class="text-muted"><%= t.orders %> đơn</small></span>
+              <span class="fw-semibold text-body small"><%= vnd(t.revenue) %></span>
+            </a>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/panel-end', { withChart: true }) %>

@@ -1,0 +1,58 @@
+<%- include('../partials/panel-start', { panel: 'seller', active: 'categories', title: 'Danh mục', subtitle: 'Đề xuất loại sản phẩm mới. Quản trị viên sẽ xem và duyệt.' }) %>
+<div class="pcard mb-3">
+  <div class="pcard-head">Đề xuất danh mục mới</div>
+  <div class="pcard-body">
+    <p class="small text-muted">Trong lúc chờ duyệt bạn vẫn dùng được danh mục này khi thêm sản phẩm, nhưng sản phẩm chỉ hiển thị cho khách sau khi cả danh mục và sản phẩm được duyệt.</p>
+    <form method="POST" action="/seller/categories" class="row g-2">
+      <div class="col-md-5"><input name="name" class="form-control" placeholder="Tên danh mục" required></div>
+      <div class="col-md-4">
+        <select name="parent_id" class="form-select">
+          <option value="">Danh mục gốc</option>
+          <% parents.forEach(p => { %><option value="<%= p.id %>">Con của: <%= p.name %></option><% }) %>
+        </select>
+      </div>
+      <div class="col-md-3"><button class="btn btn-primary w-100"><i class="bi bi-send"></i> Gửi đề xuất</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="pcard mb-3">
+  <div class="pcard-head">Đề xuất của cửa hàng bạn <span class="pill pill-secondary"><%= mine.length %></span></div>
+  <% if (!mine.length) { %>
+    <div class="empty"><i class="bi bi-diagram-3"></i>Bạn chưa đề xuất danh mục nào</div>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-modern">
+        <thead><tr><th>Danh mục</th><th>Thuộc</th><th>Trạng thái</th><th>Sản phẩm</th><th class="text-end"></th></tr></thead>
+        <tbody>
+          <% mine.forEach(c => { %>
+            <tr>
+              <td class="fw-semibold"><%= c.name %></td>
+              <td><%= c.parent_name || '-' %></td>
+              <td>
+                <span class="pill pill-<%= approvalBadge[c.approval_status] %>"><%= approvalLabel[c.approval_status] %></span>
+                <% if (c.approval_status === 'rejected' && c.reject_reason) { %><div class="small text-danger mt-1"><%= c.reject_reason %></div><% } %>
+              </td>
+              <td><%= c.product_count %></td>
+              <td class="text-end">
+                <% if (c.approval_status !== 'approved') { %>
+                  <form method="POST" action="/seller/categories/<%= c.id %>/delete" class="m-0" data-confirm="Xóa đề xuất này?" data-confirm-label="Xóa">
+                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<div class="pcard mb-4">
+  <div class="pcard-head">Danh mục đã có trên sàn <span class="pill pill-secondary"><%= approved.length %></span></div>
+  <div class="pcard-body d-flex flex-wrap gap-2">
+    <% approved.forEach(c => { %><span class="pill pill-secondary"><%= c.parent_name ? c.parent_name + ' › ' : '' %><%= c.name %></span><% }) %>
+  </div>
+</div>
+<%- include('../partials/panel-end') %>

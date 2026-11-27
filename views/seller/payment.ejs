@@ -1,0 +1,62 @@
+<%- include('../partials/panel-start', { panel: 'seller', active: 'payment', title: 'Thanh toán', subtitle: 'Tài khoản ngân hàng nhận tiền khi khách chuyển khoản qua mã QR' }) %>
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="pcard">
+      <div class="pcard-head">
+        Tài khoản nhận tiền
+        <span class="pill pill-<%= ready ? 'success' : 'warning' %>"><%= ready ? 'Đã thiết lập' : 'Chưa thiết lập' %></span>
+      </div>
+      <div class="pcard-body">
+        <% if (!ready) { %>
+          <div class="alert alert-warning small"><i class="bi bi-info-circle"></i> Khi chưa có tài khoản, khách <strong>không thể</strong> chọn thanh toán chuyển khoản QR cho cửa hàng của bạn.</div>
+        <% } %>
+        <form method="POST" action="/seller/payment">
+          <div class="mb-3">
+            <label class="form-label">Ngân hàng</label>
+            <select name="bank_bin" class="form-select" required>
+              <option value="">-- Chọn ngân hàng --</option>
+              <% banks.forEach(b => { %><option value="<%= b.bin %>" <%= shop.bank_bin === b.bin ? 'selected' : '' %>><%= b.name %></option><% }) %>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Số tài khoản</label>
+            <input name="bank_account_no" class="form-control" inputmode="numeric" value="<%= shop.bank_account_no || '' %>" placeholder="VD: 0123456789" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Tên chủ tài khoản</label>
+            <input name="bank_account_name" class="form-control" value="<%= shop.bank_account_name || '' %>" placeholder="VD: NGUYEN VAN A" required>
+            <div class="form-text">Nhập đúng tên chủ tài khoản (hệ thống tự bỏ dấu và viết hoa).</div>
+          </div>
+          <button class="btn btn-primary"><i class="bi bi-check2"></i> Lưu tài khoản</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="pcard mb-3">
+      <div class="pcard-head">Mã QR thử</div>
+      <div class="pcard-body text-center">
+        <% if (ready) { %>
+          <img src="<%= previewUrl %>" alt="Mã QR thử" style="width: 100%; max-width: 260px;" class="border rounded mb-2">
+          <div class="small text-muted">Quét thử bằng ứng dụng ngân hàng (10.000đ) để kiểm tra đúng tài khoản. Không cần chuyển tiền.</div>
+        <% } else { %>
+          <div class="empty"><i class="bi bi-qr-code"></i>Lưu tài khoản để xem mã QR</div>
+        <% } %>
+      </div>
+    </div>
+    <div class="pcard">
+      <div class="pcard-head">Cách hoạt động</div>
+      <div class="pcard-body small">
+        <ol class="ps-3 mb-2">
+          <li>Khách chọn <strong>chuyển khoản QR</strong> khi đặt hàng. Mỗi cửa hàng có mã QR riêng với đúng số tiền và nội dung <code>MP...</code>.</li>
+          <li>Tiền được chuyển <strong>thẳng vào tài khoản của bạn</strong>.</li>
+          <li>Khi tiền vào, hệ thống nhận thông báo biến động số dư và <strong>tự báo "Thanh toán thành công"</strong> cho khách.</li>
+          <li>Nếu chưa kết nối thông báo tự động, hãy bấm <strong>Đã nhận tiền</strong> ở trang Đơn hàng sau khi kiểm tra tài khoản.</li>
+        </ol>
+        <div class="text-muted">Đơn chuyển khoản chỉ được giao cho vận chuyển sau khi đã nhận tiền. Hoa hồng của sàn với các đơn này sẽ do quản trị viên thu từ cửa hàng.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/panel-end') %>

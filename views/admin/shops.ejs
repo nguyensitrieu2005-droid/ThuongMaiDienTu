@@ -1,0 +1,62 @@
+<%- include('../partials/panel-start', { panel: 'admin', active: 'shops', title: 'Cửa hàng', subtitle: 'Duyệt cửa hàng mới, điều chỉnh hoa hồng và theo dõi hoạt động' }) %>
+<%
+  const tabs = [['', 'Tất cả', counts.all], ['pending', 'Chờ duyệt', counts.pending], ['approved', 'Đã duyệt', counts.approved], ['suspended', 'Bị khóa', counts.suspended]];
+%>
+<div class="seg mb-3">
+  <% tabs.forEach(t => { %>
+    <a href="/admin/shops<%= t[0] ? '?status=' + t[0] : '' %>" class="<%= (filter || '') === t[0] ? 'active' : '' %>"><%= t[1] %> <span class="n"><%= t[2] %></span></a>
+  <% }) %>
+</div>
+
+<div class="pcard">
+  <% if (!shops.length) { %>
+    <div class="empty"><i class="bi bi-shop"></i>Không có cửa hàng nào</div>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-modern">
+        <thead><tr><th>Cửa hàng</th><th>Trạng thái</th><th>Sản phẩm</th><th>Doanh số</th><th>Hoa hồng</th><th class="text-end">Thao tác</th></tr></thead>
+        <tbody>
+          <% shops.forEach(s => { %>
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <span class="avatar <%= placeClass(s.id) %>"><%= initial(s.shop_name) %></span>
+                  <div><div class="fw-semibold"><%= s.shop_name %></div><div class="small text-muted"><%= s.full_name %> · <%= s.email %></div>
+                    <div class="small text-muted"><i class="bi bi-bank"></i> <%= s.bank_account_no ? s.bank_name + ' · ' + s.bank_account_no : 'Chưa có tài khoản nhận tiền' %></div></div>
+                </div>
+              </td>
+              <td><span class="pill pill-<%= shopBadge[s.status] %>"><%= shopStatusLabel[s.status] %></span></td>
+              <td><a href="/admin/products?shop=<%= s.id %>" class="lnk"><%= s.product_count %></a></td>
+              <td><%= vnd(s.revenue) %></td>
+              <td>
+                <form method="POST" action="/admin/shops/<%= s.id %>/commission" class="d-flex align-items-center gap-1">
+                  <input type="number" name="commission_rate" step="0.5" min="0" max="50" value="<%= Number(s.commission_rate) %>" class="form-control form-control-sm" style="width: 78px;">
+                  <span class="text-muted">%</span>
+                  <button class="btn btn-sm btn-outline-primary" title="Lưu hoa hồng"><i class="bi bi-check-lg"></i></button>
+                </form>
+              </td>
+              <td class="text-end">
+                <div class="d-flex gap-1 justify-content-end">
+                  <% if (s.status !== 'approved') { %>
+                    <form method="POST" action="/admin/shops/<%= s.id %>/status" class="m-0">
+                      <input type="hidden" name="status" value="approved">
+                      <button class="btn btn-sm btn-success"><i class="bi bi-check2"></i> <%= s.status === 'pending' ? 'Duyệt' : 'Mở khóa' %></button>
+                    </form>
+                  <% } %>
+                  <% if (s.status !== 'suspended') { %>
+                    <form method="POST" action="/admin/shops/<%= s.id %>/status" class="m-0" data-confirm="Khóa cửa hàng này? Sản phẩm của shop sẽ bị ẩn khỏi trang bán." data-confirm-label="Khóa shop">
+                      <input type="hidden" name="status" value="suspended">
+                      <button class="btn btn-sm btn-outline-danger"><i class="bi bi-slash-circle"></i> <%= s.status === 'pending' ? 'Từ chối' : 'Khóa' %></button>
+                    </form>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<p class="small text-muted mt-3"><i class="bi bi-info-circle"></i> Hoa hồng mới chỉ áp dụng cho các đơn đặt sau khi thay đổi; các đơn cũ giữ nguyên mức đã lưu.</p>
+<%- include('../partials/panel-end') %>

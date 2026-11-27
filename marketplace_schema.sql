@@ -249,3 +249,20 @@ INSERT INTO product_variants (product_id, sku, attributes, price, stock_quantity
  (2, 'QJN-XANH-32', JSON_OBJECT('color','xanh','size','32'), 350000, 30),
  (3, 'OPL-TRONG', JSON_OBJECT('color','trong'), 90000, 100),
  (4, 'SAC-20W', JSON_OBJECT('type','20W'), 220000, 60);
+
+    USE marketplace_db;
+   UPDATE users SET role = 'admin' WHERE email = 'nguyensitrieu5@gmail.com';
+   USE marketplace_db;
+
+ALTER TABLE products
+  ADD COLUMN approval_status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending' AFTER status,
+  ADD COLUMN reject_reason VARCHAR(255) NULL AFTER approval_status,
+  ADD COLUMN reviewed_at TIMESTAMP NULL AFTER reject_reason;
+
+UPDATE products SET approval_status = 'approved', reviewed_at = NOW();
+
+ALTER TABLE categories
+  ADD COLUMN approval_status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'approved' AFTER slug,
+  ADD COLUMN proposed_by_shop_id BIGINT UNSIGNED NULL AFTER approval_status,
+  ADD COLUMN reject_reason VARCHAR(255) NULL AFTER proposed_by_shop_id,
+  ADD CONSTRAINT fk_categories_shop FOREIGN KEY (proposed_by_shop_id) REFERENCES shops(id) ON DELETE SET NULL;

@@ -1,0 +1,19 @@
+<ul class="nav nav-pills mb-3">
+  <% const adminTabs = [
+    ['dashboard', '/admin', 'Tổng quan', 0],
+    ['products', '/admin/products', 'Sản phẩm', pending.products],
+    ['categories', '/admin/categories', 'Danh mục', pending.categories],
+    ['shops', '/admin/shops', 'Shop', pending.shops],
+    ['orders', '/admin/orders', 'Đơn hàng', 0],
+    ['payouts', '/admin/payouts', 'Thanh toán shop', 0],
+    ['reviews', '/admin/reviews', 'Đánh giá', 0],
+    ['users', '/admin/users', 'Người dùng', 0],
+  ]; %>
+  <% adminTabs.forEach(t => { %>
+    <li class="nav-item">
+      <a class="nav-link <%= active === t[0] ? 'active' : '' %>" href="<%= t[1] %>"><%= t[2] %><% if (t[3] > 0) { %> <span class="badge text-bg-danger"><%= t[3] %></span><% } %></a>
+    </li>
+  <% }) %>
+</ul>
+<% if (msg) { %><div class="alert alert-success py-2"><%= msg %></div><% } %>
+<% if (err) { %><div class="alert alert-danger py-2"><%= err %></div><% } %>

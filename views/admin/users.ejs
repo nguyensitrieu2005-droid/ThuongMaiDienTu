@@ -1,0 +1,36 @@
+<%- include('../partials/panel-start', { panel: 'admin', active: 'users', title: 'Người dùng', subtitle: 'Danh sách tài khoản trên hệ thống' }) %>
+<%
+  const roleLabel = { customer: 'Khách hàng', seller: 'Người bán', admin: 'Quản trị' };
+  const roleBadge = { customer: 'secondary', seller: 'success', admin: 'primary' };
+%>
+<div class="pcard">
+  <div class="table-responsive">
+    <table class="table table-modern">
+      <thead><tr><th>Người dùng</th><th>Vai trò</th><th>Ngày tạo</th><th>Trạng thái</th><th class="text-end"></th></tr></thead>
+      <tbody>
+        <% users.forEach(u => { %>
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <span class="avatar <%= placeClass(u.id) %>"><%= initial(u.full_name) %></span>
+                <div><div class="fw-semibold"><%= u.full_name %></div><div class="small text-muted"><%= u.email %></div></div>
+              </div>
+            </td>
+            <td><span class="pill pill-<%= roleBadge[u.role] %>"><%= roleLabel[u.role] %></span></td>
+            <td class="text-muted"><%= new Date(u.created_at).toLocaleDateString('vi-VN') %></td>
+            <td><span class="pill pill-<%= u.is_active ? 'success' : 'danger' %>"><%= u.is_active ? 'Hoạt động' : 'Đã khóa' %></span></td>
+            <td class="text-end">
+              <% if (u.role !== 'admin' && u.id !== meId) { %>
+                <form method="POST" action="/admin/users/<%= u.id %>/active" class="m-0"
+                      <% if (u.is_active) { %>data-confirm="Khóa tài khoản này? Người dùng sẽ không đăng nhập được nữa." data-confirm-label="Khóa tài khoản"<% } %>>
+                  <button class="btn btn-sm <%= u.is_active ? 'btn-outline-danger' : 'btn-outline-success' %>"><i class="bi <%= u.is_active ? 'bi-lock' : 'bi-unlock' %>"></i> <%= u.is_active ? 'Khóa' : 'Mở khóa' %></button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/panel-end') %>
