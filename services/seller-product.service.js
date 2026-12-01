@@ -6,9 +6,16 @@ const { slugify, uniqueSuffix } = require('../utils/slugify');
 const { UserError } = require('../utils/errors');
 const imageService = require('./image.service');
 
-function buildAttributes(option) {
-  const s = (option || '').trim();
-  return s ? JSON.stringify({ option: s }) : null;
+// Thuoc tinh phien ban: size, mau (tuy chon) hoac ten tuy chon tu do
+function buildAttributes(option, size, color) {
+  const attrs = {};
+  const sz = (size || '').trim().slice(0, 30);
+  const co = (color || '').trim().slice(0, 50);
+  const op = (option || '').trim().slice(0, 100);
+  if (sz) attrs.size = sz;
+  if (co) attrs.color = co;
+  if (op) attrs.option = op;
+  return Object.keys(attrs).length ? JSON.stringify(attrs) : null;
 }
 
 async function listForShop(shopId) {
@@ -16,6 +23,7 @@ async function listForShop(shopId) {
     SELECT p.id, p.name, p.status, p.approval_status, p.reject_reason,
            c.name AS category, c.approval_status AS category_status,
            COUNT(v.id) AS variant_count,
+           GROUP_CONCAT(DISTINCT JSON_UNQUOTE(JSON_EXTRACT(v.attributes, '$.size')) ORDER BY v.id SEPARATOR ',') AS sizes,
            MIN(v.price) AS min_price, COALESCE(SUM(v.stock_quantity), 0) AS stock,
            (SELECT image_url FROM product_variants
               WHERE product_id = p.id AND image_url IS NOT NULL ORDER BY id LIMIT 1) AS image_url
@@ -30,7 +38,7 @@ async function listForShop(shopId) {
 
 // Them san pham moi + phien ban dau tien; san pham o trang thai cho admin duyet
 async function create(shop, body, file) {
-  const { name, category_id, brand, description, option, sku } = body;
+  const { name, category_id, brand, description, option, size, color, sku } = body;
   const price = parseInt(body.price);
   const stock = parseInt(body.stock_quantity);
 
@@ -53,7 +61,7 @@ async function create(shop, body, file) {
     await conn.query(
       `INSERT INTO product_variants (product_id, sku, attributes, price, stock_quantity, image_url)
        VALUES (?, ?, ?, ?, ?, ?)`,
-      [pr.insertId, finalSku, buildAttributes(option), price, stock, imageUrl]);
+      [pr.insertId, finalSku, buildAttributes(option, size, color), price, stock, imageUrl]);
     await conn.commit();
     return pr.insertId;
   } catch (err) {
@@ -120,7 +128,7 @@ async function addVariant(shop, productId, body, file) {
     await pool.query(
       `INSERT INTO product_variants (product_id, sku, attributes, price, stock_quantity, image_url)
        VALUES (?, ?, ?, ?, ?, ?)`,
-      [productId, sku, buildAttributes(body.option), price, stock, imageUrl]);
+      [productId, sku, buildAttributes(body.option, body.size, body.color), price, stock, imageUrl]);
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') throw new UserError('Mã SKU đã tồn tại.');
     throw err;

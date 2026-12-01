@@ -33,6 +33,8 @@ async function list({ status, keyword, shopId, page }) {
     SELECT p.id, p.shop_id, p.name, p.approval_status, p.reject_reason, p.status, p.created_at,
            s.shop_name, c.name AS category, c.approval_status AS category_status,
            (SELECT COUNT(*) FROM product_variants WHERE product_id = p.id) AS variant_count,
+           (SELECT GROUP_CONCAT(DISTINCT JSON_UNQUOTE(JSON_EXTRACT(attributes, '$.size')) ORDER BY id SEPARATOR ',')
+              FROM product_variants WHERE product_id = p.id) AS sizes,
            (SELECT MIN(price) FROM product_variants WHERE product_id = p.id) AS min_price,
            (SELECT MAX(price) FROM product_variants WHERE product_id = p.id) AS max_price,
            (SELECT COALESCE(SUM(stock_quantity), 0) FROM product_variants WHERE product_id = p.id) AS stock,

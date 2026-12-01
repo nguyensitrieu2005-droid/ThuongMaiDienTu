@@ -36,8 +36,16 @@
         <div class="pcard-head">Phiên bản đầu tiên</div>
         <div class="pcard-body">
           <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label">Size <span class="text-muted fw-normal">(VD: S, M, L, 42)</span></label>
+              <input name="size" class="form-control" value="<%= form.size || '' %>">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Màu <span class="text-muted fw-normal">(VD: Đen)</span></label>
+              <input name="color" class="form-control" value="<%= form.color || '' %>">
+            </div>
             <div class="col-md-6">
-              <label class="form-label">Tên phiên bản <span class="text-muted fw-normal">(VD: Đen / M, 20W)</span></label>
+              <label class="form-label">Tên phiên bản khác <span class="text-muted fw-normal">(VD: 20W, 128GB - tuỳ chọn)</span></label>
               <input name="option" class="form-control" value="<%= form.option || '' %>">
             </div>
             <div class="col-md-6">

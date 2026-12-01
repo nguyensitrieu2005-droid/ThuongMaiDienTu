@@ -128,6 +128,11 @@ body.store { background: var(--sp-bg); color: var(--sp-text); font-size: 14px;
 .sp-row { display: grid; grid-template-columns: 110px 1fr; align-items: start; margin-bottom: 20px; color: #757575; }
 .sp-row > .v { color: var(--sp-text); }
 .sp-chip { display: inline-block; min-width: 80px; padding: 8px 14px; margin: 0 8px 8px 0; border: 1px solid rgba(0, 0, 0, .09); background: #fff; border-radius: 2px; cursor: pointer; user-select: none; position: relative; text-align: center; color: var(--sp-text); }
+button.sp-chip { font: inherit; }
+.sp-chip.active { color: var(--sp-primary); border-color: var(--sp-primary); }
+.sp-chip.active::after { content: ""; position: absolute; right: 0; bottom: 0; width: 15px; height: 15px; background: var(--sp-primary); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.sp-chip.is-off { opacity: .45; cursor: not-allowed; text-decoration: line-through; }
+.sp-chip.is-off:hover { color: var(--sp-text); border-color: rgba(0, 0, 0, .09); }
 .sp-chip:hover { color: var(--sp-primary); border-color: var(--sp-primary); }
 input.sp-radio { position: absolute; opacity: 0; pointer-events: none; }
 input.sp-radio:checked + .sp-chip { color: var(--sp-primary); border-color: var(--sp-primary); }

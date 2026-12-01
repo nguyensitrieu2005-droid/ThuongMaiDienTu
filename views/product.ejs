@@ -6,6 +6,18 @@
   const label = (v) => Object.values(v.attributes || {}).join(' / ') || v.sku;
   const shownVariant = variants.length ? variants[firstOk >= 0 ? firstOk : 0] : null;
   const total = Number(stats.n);
+
+  // Tach thuoc tinh phien ban (mau, size, ...) thanh tung hang chon rieng
+  const DIM_LABEL = { color: 'Màu sắc', shade: 'Tông màu', size: 'Size', capacity: 'Dung lượng', model: 'Mẫu', length: 'Chiều dài', option: 'Tùy chọn' };
+  const DIM_ORDER = ['color', 'shade', 'model', 'capacity', 'length', 'size', 'option'];
+  const attrsOf = variants.map(v => variantAttrs(v));
+  const dimKeys = [];
+  attrsOf.forEach(a => Object.keys(a).forEach(k => { if (a[k] !== '' && a[k] != null && !dimKeys.includes(k)) dimKeys.push(k); }));
+  dimKeys.sort((x, y) => (DIM_ORDER.indexOf(x) < 0 ? 99 : DIM_ORDER.indexOf(x)) - (DIM_ORDER.indexOf(y) < 0 ? 99 : DIM_ORDER.indexOf(y)));
+  const dims = dimKeys.map(k => ({ key: k, label: DIM_LABEL[k] || k, values: [...new Set(attrsOf.map(a => a[k]).filter(x => x !== '' && x != null).map(String))] }));
+  const splitMode = dims.length > 0;
+  const variantData = variants.map((v, i) => ({ id: v.id, a: attrsOf[i], price: money(v.price), stock: v.stock_quantity, image: v.image_url || '' }));
+  const startAttrs = shownVariant ? attrsOf[variants.indexOf(shownVariant)] : {};
 %>
 <div class="sp-container sp-page">
   <div class="sp-crumb">
@@ -45,19 +57,36 @@
       <% } else { %>
         <div class="sp-pricebox"><span class="now" id="spPrice"><%= money(shownVariant.price) %></span></div>
         <form method="POST" action="/cart/add">
-          <div data-variant-picker>
-            <div class="sp-row">
-              <div>Phiên bản</div>
-              <div class="v">
-                <% variants.forEach((v, i) => { %>
-                  <input type="radio" class="sp-radio" name="variant_id" id="v<%= v.id %>" value="<%= v.id %>"
-                         data-price="<%= money(v.price) %>" data-stock="<%= v.stock_quantity %>" data-image="<%= v.image_url || '' %>"
-                         <%= i === firstOk ? 'checked' : '' %> <%= v.stock_quantity < 1 ? 'disabled' : '' %>>
-                  <label class="sp-chip" for="v<%= v.id %>"><%= label(v) %></label>
-                <% }) %>
+          <% if (splitMode) { %>
+            <div data-variant-split>
+              <input type="hidden" name="variant_id" id="spVariantId" value="<%= shownVariant.id %>">
+              <% dims.forEach(d => { %>
+                <div class="sp-row">
+                  <div><%= d.label %></div>
+                  <div class="v">
+                    <% d.values.forEach(val => { %>
+                      <button type="button" class="sp-chip<%= String(startAttrs[d.key]) === val ? ' active' : '' %>" data-dim="<%= d.key %>" data-val="<%= val %>"><%= val %></button>
+                    <% }) %>
+                  </div>
+                </div>
+              <% }) %>
+              <script type="application/json" id="spVariantData"><%- JSON.stringify(variantData).replace(/</g, '\\u003c') %></script>
+            </div>
+          <% } else { %>
+            <div data-variant-picker>
+              <div class="sp-row">
+                <div>Phiên bản</div>
+                <div class="v">
+                  <% variants.forEach((v, i) => { %>
+                    <input type="radio" class="sp-radio" name="variant_id" id="v<%= v.id %>" value="<%= v.id %>"
+                           data-price="<%= money(v.price) %>" data-stock="<%= v.stock_quantity %>" data-image="<%= v.image_url || '' %>"
+                           <%= i === firstOk ? 'checked' : '' %> <%= v.stock_quantity < 1 ? 'disabled' : '' %>>
+                    <label class="sp-chip" for="v<%= v.id %>"><%= label(v) %></label>
+                  <% }) %>
+                </div>
               </div>
             </div>
-          </div>
+          <% } %>
           <div class="sp-row">
             <div>Số lượng</div>
             <div class="v d-flex align-items-center gap-3 flex-wrap">

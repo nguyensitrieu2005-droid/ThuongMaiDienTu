@@ -15,12 +15,16 @@ async function login(req, res) {
     });
   }
   req.session.admin = { id: u.id, full_name: u.full_name, email: u.email };
-  res.redirect('/admin');
+  // Doi session ghi xong vao MySQL roi moi chuyen trang
+  req.session.save((err) => {
+    if (err) console.error(err);
+    res.redirect('/admin');
+  });
 }
 
 function logout(req, res) {
   delete req.session.admin;
-  res.redirect('/admin/login');
+  req.session.save(() => res.redirect('/admin/login'));
 }
 
 module.exports = { showLogin, login, logout };

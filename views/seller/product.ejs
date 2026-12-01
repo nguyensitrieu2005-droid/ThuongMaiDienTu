@@ -24,7 +24,14 @@
             <form method="POST" action="/seller/variants/<%= v.id %>" class="row g-2 align-items-center">
               <div class="col-md-5 d-flex align-items-center gap-3">
                 <% if (v.image_url) { %><img src="<%= v.image_url %>" alt="" class="thumb"><% } else { %><span class="thumb thumb-ph"><i class="bi bi-image"></i></span><% } %>
-                <div><div class="fw-semibold"><%= Object.values(v.attributes || {}).join(' / ') || 'Mặc định' %></div><div class="small text-muted">SKU: <%= v.sku %></div></div>
+                <div>
+                  <div class="fw-semibold"><%= variantLabel(v) || 'Mặc định' %></div>
+                  <div class="small mt-1">
+                    <% if (variantSize(v)) { %><span class="pill pill-info">Size: <%= variantSize(v) %></span><% } %>
+                    <% if (variantColor(v)) { %><span class="pill pill-secondary">Màu: <%= variantColor(v) %></span><% } %>
+                  </div>
+                  <div class="small text-muted">SKU: <%= v.sku %></div>
+                </div>
               </div>
               <div class="col-6 col-md-3"><div class="input-group input-group-sm"><span class="input-group-text">Giá</span><input type="number" name="price" min="1" value="<%= Math.round(v.price) %>" class="form-control"></div></div>
               <div class="col-6 col-md-2"><div class="input-group input-group-sm"><span class="input-group-text">Kho</span><input type="number" name="stock_quantity" min="0" value="<%= v.stock_quantity %>" class="form-control"></div></div>
@@ -43,8 +50,10 @@
       <div class="pcard-head">Thêm phiên bản mới</div>
       <div class="pcard-body">
         <form method="POST" action="/seller/products/<%= product.id %>/variants" enctype="multipart/form-data" class="row g-2">
-          <div class="col-md-6"><input name="option" class="form-control" placeholder="Tên phiên bản (VD: Trắng / L)"></div>
-          <div class="col-md-6"><input name="sku" class="form-control" placeholder="SKU (tự tạo nếu trống)"></div>
+          <div class="col-md-3"><input name="size" class="form-control" placeholder="Size (VD: M, L, 42)"></div>
+          <div class="col-md-3"><input name="color" class="form-control" placeholder="Màu (VD: Trắng)"></div>
+          <div class="col-md-3"><input name="option" class="form-control" placeholder="Tuỳ chọn khác (VD: 128GB)"></div>
+          <div class="col-md-3"><input name="sku" class="form-control" placeholder="SKU (tự tạo nếu trống)"></div>
           <div class="col-md-4"><input type="number" name="price" min="1" class="form-control" placeholder="Giá bán" required></div>
           <div class="col-md-4"><input type="number" name="stock_quantity" min="0" class="form-control" placeholder="Tồn kho" required></div>
           <div class="col-md-4"><button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> Thêm phiên bản</button></div>

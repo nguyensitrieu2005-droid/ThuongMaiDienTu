@@ -1,7 +1,20 @@
 // Ham tien ich cho giao dien (EJS)
 const PLACE_COLORS = ['#0d6efd', '#6f42c1', '#d63384', '#fd7e14', '#198754', '#20c997', '#0dcaf0', '#6610f2'];
 
+// Doc thuoc tinh phien ban (JSON object hoac chuoi JSON) -> object
+function parseAttrs(a) {
+  if (!a) return {};
+  if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { return {}; } }
+  return a && typeof a === 'object' ? a : {};
+}
+
 module.exports = {
+  // Size / mau / ten tuy chon cua phien ban (de hien rieng tung cot trong trang quan ly)
+  variantAttrs: (v) => parseAttrs(v && v.attributes),
+  variantSize: (v) => parseAttrs(v && v.attributes).size || '',
+  variantColor: (v) => parseAttrs(v && v.attributes).color || '',
+  variantOption: (v) => parseAttrs(v && v.attributes).option || '',
+  variantLabel: (v) => Object.values(parseAttrs(v && v.attributes)).join(' / '),
   vnd: (n) => Number(n).toLocaleString('vi-VN') + ' đ',
   placeColor: (id) => PLACE_COLORS[Number(id) % PLACE_COLORS.length],
   placeClass: (id) => 'ph-' + (Number(id) % 8),

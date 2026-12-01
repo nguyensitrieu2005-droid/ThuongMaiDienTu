@@ -61,7 +61,7 @@
         <div class="list-group list-group-flush">
           <% lowStock.forEach(v => { %>
             <a href="/seller/products/<%= v.product_id %>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2 border-0 border-bottom">
-              <span class="text-body"><span class="fw-semibold d-block"><%= v.name %></span><small class="text-muted"><%= Object.values(v.attributes || {}).join(' / ') || v.sku %></small></span>
+              <span class="text-body"><span class="fw-semibold d-block"><%= v.name %></span><small class="text-muted"><%= variantLabel(v) || v.sku %></small></span>
               <span class="pill <%= v.stock_quantity === 0 ? 'pill-danger' : 'pill-warning' %>">Còn <%= v.stock_quantity %></span>
             </a>
           <% }) %>

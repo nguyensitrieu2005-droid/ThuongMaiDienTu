@@ -46,7 +46,7 @@
                   <% if (p.image_url) { %><img src="<%= p.image_url %>" alt="" class="thumb"><% } else { %><span class="thumb thumb-ph"><i class="bi bi-image"></i></span><% } %>
                   <div>
                     <a href="/admin/products/<%= p.id %>" class="lnk"><%= p.name %></a>
-                    <div class="small text-muted"><%= p.variant_count %> phiên bản · <%= new Date(p.created_at).toLocaleDateString('vi-VN') %> · <%= productStatus[p.status] %></div>
+                    <div class="small text-muted"><%= p.variant_count %> phiên bản<% if (p.sizes) { %> · Size: <%= p.sizes.split(',').join(', ') %><% } %> · <%= new Date(p.created_at).toLocaleDateString('vi-VN') %> · <%= productStatus[p.status] %></div>
                   </div>
                 </div>
               </td>

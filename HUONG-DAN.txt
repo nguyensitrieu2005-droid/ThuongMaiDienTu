@@ -1,0 +1,13 @@
+CACH DUNG (chay trong thu muc goc cua project ThuongMaiDienTu)
+
+Windows (PowerShell):
+  Expand-Archive -Path "$HOME\Downloads\fix-session.zip" -DestinationPath . -Force
+  npm install express-mysql-session
+  git add -A; git commit -m "Luu session trong MySQL"; git push
+
+Mac/Linux:
+  unzip -o ~/Downloads/fix-session.zip -d .
+  npm install express-mysql-session
+  git add -A && git commit -m "Luu session trong MySQL" && git push
+
+Sau do vao Vercel > Settings > Environment Variables, them SESSION_SECRET (chuoi ngau nhien dai) roi Redeploy.

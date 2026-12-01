@@ -21,16 +21,18 @@
       <div class="pcard-head"><span>Các phiên bản</span><span class="pill pill-secondary"><%= variants.length %></span></div>
       <div class="table-responsive">
         <table class="table table-modern">
-          <thead><tr><th>Phiên bản</th><th>SKU</th><th class="text-end">Giá</th><th class="text-end">Tồn kho</th></tr></thead>
+          <thead><tr><th>Phiên bản</th><th>Size</th><th>Màu</th><th>SKU</th><th class="text-end">Giá</th><th class="text-end">Tồn kho</th></tr></thead>
           <tbody>
             <% variants.forEach(v => { %>
               <tr>
                 <td>
                   <div class="d-flex align-items-center gap-3">
                     <% if (v.image_url) { %><img src="<%= v.image_url %>" alt="" class="thumb"><% } else { %><span class="thumb thumb-ph"><i class="bi bi-image"></i></span><% } %>
-                    <span class="fw-semibold"><%= Object.values(v.attributes || {}).join(' / ') || 'Mặc định' %></span>
+                    <span class="fw-semibold"><%= variantLabel(v) || 'Mặc định' %></span>
                   </div>
                 </td>
+                <td><%= variantSize(v) || '-' %></td>
+                <td><%= variantColor(v) || '-' %></td>
                 <td class="text-muted small"><%= v.sku %></td>
                 <td class="text-end"><%= vnd(v.price) %></td>
                 <td class="text-end"><%= v.stock_quantity %></td>
