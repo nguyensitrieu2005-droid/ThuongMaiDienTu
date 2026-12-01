@@ -137,6 +137,35 @@ async function updateVariant(shopId, variantId, body) {
     [price, stock, variantId, shopId]);
 }
 
+// Xoa san pham cua shop. Khong xoa duoc neu da co don hang (de giu lich su don) -> nen chuyen sang An.
+async function remove(shopId, productId) {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [[p]] = await conn.query('SELECT id FROM products WHERE id = ? AND shop_id = ? FOR UPDATE', [productId, shopId]);
+    if (!p) throw new UserError('Không tìm thấy sản phẩm.');
+    const [variants] = await conn.query('SELECT id, image_url FROM product_variants WHERE product_id = ?', [productId]);
+    const ids = variants.map((v) => v.id);
+    if (ids.length) {
+      const [[used]] = await conn.query('SELECT COUNT(*) AS n FROM order_items WHERE variant_id IN (?)', [ids]);
+      if (used.n > 0) {
+        throw new UserError('Sản phẩm đã có đơn hàng nên không thể xóa. Hãy chọn "Ẩn" để ngừng bán.');
+      }
+      await conn.query('DELETE FROM cart_items WHERE variant_id IN (?)', [ids]);
+    }
+    await conn.query('DELETE FROM products WHERE id = ? AND shop_id = ?', [productId, shopId]); // phien ban, danh gia xoa theo
+    // Don anh da tai len cua cac phien ban vua xoa (/img/<id>)
+    const imgIds = variants.map((v) => /^\/img\/(\d+)$/.exec(v.image_url || '')).filter(Boolean).map((m) => Number(m[1]));
+    if (imgIds.length) await conn.query('DELETE FROM product_images WHERE id IN (?)', [imgIds]);
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
+
 // Doi anh cua 1 phien ban (chi phien ban thuoc shop nay)
 async function updateVariantImage(shopId, variantId, file) {
   if (!file) throw new UserError('Vui lòng chọn ảnh.');
@@ -149,5 +178,5 @@ async function updateVariantImage(shopId, variantId, file) {
 }
 
 module.exports = {
-  updateVariantImage, listForShop, create, getOwned, ownsProduct, edit, resubmit, toggleStatus, addVariant, updateVariant,
+  remove, updateVariantImage, listForShop, create, getOwned, ownsProduct, edit, resubmit, toggleStatus, addVariant, updateVariant,
 };

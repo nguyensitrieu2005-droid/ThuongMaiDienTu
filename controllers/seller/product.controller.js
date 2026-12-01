@@ -6,7 +6,7 @@ const { enc } = require('../../utils/flash');
 
 async function list(req, res) {
   const products = await productService.listForShop(req.shop.id);
-  res.render('seller/products', { products });
+  res.render('seller/products', { products, msg: req.query.msg || null, error: req.query.error || null });
 }
 
 async function renderNew(res, shopId, error, form = {}) {
@@ -54,7 +54,9 @@ async function act(req, res, action, successText) {
     text = err.message;
   }
   const suffix = text ? `?${kind}=${enc(text)}` : '';
-  res.redirect(`/seller/products/${id}${suffix}`);
+  // Thao tac bam tu danh sach thi quay ve danh sach
+  const dest = req.body && req.body.back === 'list' ? '/seller/products' : `/seller/products/${id}`;
+  res.redirect(`${dest}${suffix}`);
 }
 
 function edit(req, res) {
@@ -68,6 +70,20 @@ function resubmit(req, res) {
 
 function toggleStatus(req, res) {
   return act(req, res, (id) => productService.toggleStatus(req.shop.id, id), '');
+}
+
+// Xoa san pham, quay ve danh sach kem thong bao
+async function remove(req, res) {
+  const id = Number(req.params.id);
+  let q;
+  try {
+    await productService.remove(req.shop.id, id);
+    q = 'msg=' + enc('Đã xóa sản phẩm.');
+  } catch (err) {
+    if (!(err instanceof UserError)) throw err;
+    q = 'error=' + enc(err.message);
+  }
+  res.redirect('/seller/products?' + q);
 }
 
 function addVariant(req, res) {
@@ -96,5 +112,5 @@ async function updateVariantImage(req, res) {
 }
 
 module.exports = {
-  updateVariantImage, list, showNew, create, show, edit, resubmit, toggleStatus, addVariant, updateVariant,
+  remove, updateVariantImage, list, showNew, create, show, edit, resubmit, toggleStatus, addVariant, updateVariant,
 };

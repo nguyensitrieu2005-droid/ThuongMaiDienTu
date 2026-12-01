@@ -33,6 +33,7 @@ router.get('/products/:id', product.show);
 router.post('/products/:id/edit', product.edit);
 router.post('/products/:id/resubmit', product.resubmit);
 router.post('/products/:id/status', product.toggleStatus);
+router.post('/products/:id/delete', product.remove);
 router.post('/products/:id/variants', uploadImage, product.addVariant);
 router.post('/variants/:id', product.updateVariant);
 router.post('/variants/:id/image', uploadImage, product.updateVariantImage);

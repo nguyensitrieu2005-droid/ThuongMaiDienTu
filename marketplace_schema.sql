@@ -268,3 +268,8 @@ ALTER TABLE categories
   ADD CONSTRAINT fk_categories_shop FOREIGN KEY (proposed_by_shop_id) REFERENCES shops(id) ON DELETE SET NULL;
   
   select * from users;
+SELECT
+  (SELECT COUNT(*) FROM products) AS san_pham,
+  (SELECT COUNT(*) FROM product_variants) AS bien_the,
+  (SELECT COUNT(*) FROM product_variants WHERE image_url IS NOT NULL) AS bien_the_co_anh,
+  (SELECT COUNT(*) FROM product_images) AS anh_trong_db;

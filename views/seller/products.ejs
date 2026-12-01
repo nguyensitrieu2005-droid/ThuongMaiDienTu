@@ -5,7 +5,7 @@
   <% } else { %>
     <div class="table-responsive">
       <table class="table table-modern">
-        <thead><tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá từ</th><th>Tồn kho</th><th>Admin duyệt</th><th>Hiển thị</th></tr></thead>
+        <thead><tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá từ</th><th>Tồn kho</th><th>Admin duyệt</th><th>Hiển thị</th><th class="text-end">Thao tác</th></tr></thead>
         <tbody>
           <% products.forEach(p => { %>
             <tr>
@@ -23,6 +23,18 @@
                 <% if (p.approval_status === 'rejected' && p.reject_reason) { %><div class="small text-danger mt-1"><%= p.reject_reason %></div><% } %>
               </td>
               <td><span class="pill pill-<%= p.status === 'active' ? 'success' : 'secondary' %>"><%= productStatus[p.status] %></span></td>
+              <td class="text-end text-nowrap">
+                <a href="/seller/products/<%= p.id %>" class="btn btn-sm btn-outline-primary" title="Sửa sản phẩm"><i class="bi bi-pencil-square"></i> Sửa</a>
+                <% if (p.status === 'active' || p.status === 'hidden') { %>
+                  <form method="POST" action="/seller/products/<%= p.id %>/status" class="d-inline">
+                    <input type="hidden" name="back" value="list">
+                    <button class="btn btn-sm btn-outline-secondary" title="<%= p.status === 'active' ? 'Ẩn khỏi cửa hàng' : 'Hiện lại' %>"><i class="bi bi-<%= p.status === 'active' ? 'eye-slash' : 'eye' %>"></i> <%= p.status === 'active' ? 'Ẩn' : 'Hiện' %></button>
+                  </form>
+                <% } %>
+                <form method="POST" action="/seller/products/<%= p.id %>/delete" class="d-inline" data-confirm="Xóa sản phẩm &quot;<%= p.name %>&quot;? Thao tác này không thể hoàn tác.">
+                  <button class="btn btn-sm btn-outline-danger" title="Xóa sản phẩm"><i class="bi bi-trash"></i> Xóa</button>
+                </form>
+              </td>
             </tr>
           <% }) %>
         </tbody>
