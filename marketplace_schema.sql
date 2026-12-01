@@ -266,3 +266,6 @@ ALTER TABLE categories
   ADD COLUMN proposed_by_shop_id BIGINT UNSIGNED NULL AFTER approval_status,
   ADD COLUMN reject_reason VARCHAR(255) NULL AFTER proposed_by_shop_id,
   ADD CONSTRAINT fk_categories_shop FOREIGN KEY (proposed_by_shop_id) REFERENCES shops(id) ON DELETE SET NULL;
+  select * from users;
+  UPDATE users SET email = 'seller@gmail.com'WHERE id = 1;
+   UPDATE users SET email = 'sellerB@gmail.com'WHERE id = 2;
