@@ -77,3 +77,43 @@
     });
   }
 })();
+
+/* Chon anh tu may/chup anh: xem truoc + tu nen nho (toi da 1600px, JPEG) truoc khi gui len */
+(function () {
+  var MAX = 1600;
+  document.querySelectorAll('input[type=file][data-image-input]').forEach(function (input) {
+    var preview = input.parentElement.querySelector('[data-image-preview]');
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) { showPreview(file); return; }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, MAX / Math.max(img.width, img.height));
+        var w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+        var canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (blob) {
+          if (!blob || !window.DataTransfer || blob.size >= file.size) { showPreview(file); return; }
+          var name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+          var dt = new DataTransfer();
+          dt.items.add(new File([blob], name, { type: 'image/jpeg' }));
+          input.files = dt.files;
+          showPreview(dt.files[0]);
+        }, 'image/jpeg', 0.85);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); showPreview(file); };
+      img.src = url;
+    });
+    function showPreview(f) {
+      if (!preview) return;
+      if (!f) { preview.classList.add('d-none'); return; }
+      preview.src = URL.createObjectURL(f);
+      preview.classList.remove('d-none');
+    }
+  });
+})();

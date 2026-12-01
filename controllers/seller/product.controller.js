@@ -20,7 +20,8 @@ function showNew(req, res) {
 
 async function create(req, res) {
   try {
-    const id = await productService.create(req.shop, req.body);
+    if (req.uploadError) throw new UserError(req.uploadError);
+    const id = await productService.create(req.shop, req.body, req.file);
     res.redirect(`/seller/products/${id}?msg=${enc('Đã gửi sản phẩm cho quản trị viên duyệt.')}`);
   } catch (err) {
     if (!(err instanceof UserError)) throw err;
@@ -70,7 +71,10 @@ function toggleStatus(req, res) {
 }
 
 function addVariant(req, res) {
-  return act(req, res, (id) => productService.addVariant(req.shop, id, req.body), '');
+  return act(req, res, (id) => {
+    if (req.uploadError) throw new UserError(req.uploadError);
+    return productService.addVariant(req.shop, id, req.body, req.file);
+  }, '');
 }
 
 async function updateVariant(req, res) {
@@ -78,6 +82,19 @@ async function updateVariant(req, res) {
   res.redirect(req.get('Referer') || '/seller/products');
 }
 
+// Doi anh phien ban: quay lai trang san pham kem thong bao
+async function updateVariantImage(req, res) {
+  const back = (req.get('Referer') || '/seller/products').split('?')[0];
+  try {
+    if (req.uploadError) throw new UserError(req.uploadError);
+    await productService.updateVariantImage(req.shop.id, Number(req.params.id), req.file);
+    res.redirect(back + '?msg=' + enc('Đã cập nhật ảnh.'));
+  } catch (err) {
+    if (!(err instanceof UserError)) throw err;
+    res.redirect(back + '?error=' + enc(err.message));
+  }
+}
+
 module.exports = {
-  list, showNew, create, show, edit, resubmit, toggleStatus, addVariant, updateVariant,
+  updateVariantImage, list, showNew, create, show, edit, resubmit, toggleStatus, addVariant, updateVariant,
 };

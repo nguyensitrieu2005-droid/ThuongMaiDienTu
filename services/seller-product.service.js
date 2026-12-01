@@ -4,11 +4,7 @@ const pool = require('../db');
 const categoryService = require('./category.service');
 const { slugify, uniqueSuffix } = require('../utils/slugify');
 const { UserError } = require('../utils/errors');
-
-function cleanImageUrl(v) {
-  const s = String(v || '').trim();
-  return /^https?:\/\//i.test(s) ? s.slice(0, 500) : null;
-}
+const imageService = require('./image.service');
 
 function buildAttributes(option) {
   const s = (option || '').trim();
@@ -33,8 +29,8 @@ async function listForShop(shopId) {
 }
 
 // Them san pham moi + phien ban dau tien; san pham o trang thai cho admin duyet
-async function create(shop, body) {
-  const { name, category_id, brand, description, option, sku, image_url } = body;
+async function create(shop, body, file) {
+  const { name, category_id, brand, description, option, sku } = body;
   const price = parseInt(body.price);
   const stock = parseInt(body.stock_quantity);
 
@@ -43,6 +39,7 @@ async function create(shop, body) {
   if (isNaN(stock) || stock < 0) throw new UserError('Số lượng tồn kho không hợp lệ.');
   const cat = await categoryService.findSelectableForShop(shop.id, Number(category_id));
   if (!cat) throw new UserError('Vui lòng chọn danh mục.');
+  const imageUrl = await imageService.save(file);
 
   const conn = await pool.getConnection();
   try {
@@ -56,7 +53,7 @@ async function create(shop, body) {
     await conn.query(
       `INSERT INTO product_variants (product_id, sku, attributes, price, stock_quantity, image_url)
        VALUES (?, ?, ?, ?, ?, ?)`,
-      [pr.insertId, finalSku, buildAttributes(option), price, stock, cleanImageUrl(image_url)]);
+      [pr.insertId, finalSku, buildAttributes(option), price, stock, imageUrl]);
     await conn.commit();
     return pr.insertId;
   } catch (err) {
@@ -111,18 +108,19 @@ async function toggleStatus(shopId, productId) {
      WHERE id = ? AND shop_id = ? AND status IN ('active','hidden')`, [productId, shopId]);
 }
 
-async function addVariant(shop, productId, body) {
+async function addVariant(shop, productId, body, file) {
   const price = parseInt(body.price);
   const stock = parseInt(body.stock_quantity);
   if (!price || price < 1) throw new UserError('Giá bán phải lớn hơn 0.');
   if (isNaN(stock) || stock < 0) throw new UserError('Số lượng tồn kho không hợp lệ.');
 
   const sku = (body.sku || '').trim() || `S${shop.id}-${uniqueSuffix().toUpperCase()}`;
+  const imageUrl = await imageService.save(file);
   try {
     await pool.query(
       `INSERT INTO product_variants (product_id, sku, attributes, price, stock_quantity, image_url)
        VALUES (?, ?, ?, ?, ?, ?)`,
-      [productId, sku, buildAttributes(body.option), price, stock, cleanImageUrl(body.image_url)]);
+      [productId, sku, buildAttributes(body.option), price, stock, imageUrl]);
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') throw new UserError('Mã SKU đã tồn tại.');
     throw err;
@@ -139,6 +137,17 @@ async function updateVariant(shopId, variantId, body) {
     [price, stock, variantId, shopId]);
 }
 
+// Doi anh cua 1 phien ban (chi phien ban thuoc shop nay)
+async function updateVariantImage(shopId, variantId, file) {
+  if (!file) throw new UserError('Vui lòng chọn ảnh.');
+  const [[v]] = await pool.query(
+    `SELECT v.id FROM product_variants v JOIN products p ON p.id = v.product_id
+     WHERE v.id = ? AND p.shop_id = ?`, [variantId, shopId]);
+  if (!v) throw new UserError('Không tìm thấy phiên bản.');
+  const imageUrl = await imageService.save(file);
+  await pool.query('UPDATE product_variants SET image_url = ? WHERE id = ?', [imageUrl, variantId]);
+}
+
 module.exports = {
-  listForShop, create, getOwned, ownsProduct, edit, resubmit, toggleStatus, addVariant, updateVariant,
+  updateVariantImage, listForShop, create, getOwned, ownsProduct, edit, resubmit, toggleStatus, addVariant, updateVariant,
 };

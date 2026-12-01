@@ -7,6 +7,7 @@ const product = require('../controllers/seller/product.controller');
 const category = require('../controllers/seller/category.controller');
 const order = require('../controllers/seller/order.controller');
 const payment = require('../controllers/seller/payment.controller');
+const uploadImage = require('../middleware/upload');
 
 // Mo shop: chi can dang nhap
 router.get('/register', requireLogin, shop.showRegister);
@@ -27,13 +28,14 @@ router.post('/categories/:id/delete', category.remove);
 
 router.get('/products', product.list);
 router.get('/products/new', product.showNew);
-router.post('/products', product.create);
+router.post('/products', uploadImage, product.create);
 router.get('/products/:id', product.show);
 router.post('/products/:id/edit', product.edit);
 router.post('/products/:id/resubmit', product.resubmit);
 router.post('/products/:id/status', product.toggleStatus);
-router.post('/products/:id/variants', product.addVariant);
+router.post('/products/:id/variants', uploadImage, product.addVariant);
 router.post('/variants/:id', product.updateVariant);
+router.post('/variants/:id/image', uploadImage, product.updateVariantImage);
 
 router.get('/orders', order.list);
 router.post('/orders/:id/:action', order.process);

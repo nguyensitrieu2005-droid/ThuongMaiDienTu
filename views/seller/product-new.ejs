@@ -1,5 +1,5 @@
 <%- include('../partials/panel-start', { panel: 'seller', active: 'products', title: 'Thêm sản phẩm', subtitle: 'Điền thông tin sản phẩm và phiên bản đầu tiên', actions: '<a href="/seller/products" class="btn btn-light border"><i class="bi bi-arrow-left"></i> Quay lại</a>' }) %>
-<form method="POST" action="/seller/products">
+<form method="POST" action="/seller/products" enctype="multipart/form-data">
   <div class="row g-3 mb-4">
     <div class="col-lg-8">
       <div class="pcard mb-3">
@@ -53,8 +53,9 @@
               <input type="number" name="stock_quantity" min="0" class="form-control" value="<%= form.stock_quantity || '' %>" required>
             </div>
             <div class="col-12">
-              <label class="form-label">Link ảnh sản phẩm <span class="text-muted fw-normal">(không bắt buộc, bắt đầu bằng https://)</span></label>
-              <input name="image_url" class="form-control" value="<%= form.image_url || '' %>">
+              <label class="form-label">Ảnh sản phẩm <span class="text-muted fw-normal">(không bắt buộc, chọn từ máy hoặc chụp ảnh)</span></label>
+              <input type="file" name="image" accept="image/*" class="form-control" data-image-input>
+              <img data-image-preview alt="" class="mt-2 rounded border d-none" style="max-height:160px">
             </div>
           </div>
         </div>

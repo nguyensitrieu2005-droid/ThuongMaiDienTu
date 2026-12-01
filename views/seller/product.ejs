@@ -30,6 +30,10 @@
               <div class="col-6 col-md-2"><div class="input-group input-group-sm"><span class="input-group-text">Kho</span><input type="number" name="stock_quantity" min="0" value="<%= v.stock_quantity %>" class="form-control"></div></div>
               <div class="col-md-2"><button class="btn btn-sm btn-outline-primary w-100"><i class="bi bi-check-lg"></i> Lưu</button></div>
             </form>
+            <form method="POST" action="/seller/variants/<%= v.id %>/image" enctype="multipart/form-data" class="d-flex gap-2 align-items-center mt-2">
+              <input type="file" name="image" accept="image/*" class="form-control form-control-sm" required data-image-input>
+              <button class="btn btn-sm btn-outline-secondary text-nowrap"><i class="bi bi-image"></i> <%= v.image_url ? 'Đổi ảnh' : 'Thêm ảnh' %></button>
+            </form>
           </div>
         <% }) %>
       </div>
@@ -38,13 +42,13 @@
     <div class="pcard">
       <div class="pcard-head">Thêm phiên bản mới</div>
       <div class="pcard-body">
-        <form method="POST" action="/seller/products/<%= product.id %>/variants" class="row g-2">
+        <form method="POST" action="/seller/products/<%= product.id %>/variants" enctype="multipart/form-data" class="row g-2">
           <div class="col-md-6"><input name="option" class="form-control" placeholder="Tên phiên bản (VD: Trắng / L)"></div>
           <div class="col-md-6"><input name="sku" class="form-control" placeholder="SKU (tự tạo nếu trống)"></div>
           <div class="col-md-4"><input type="number" name="price" min="1" class="form-control" placeholder="Giá bán" required></div>
           <div class="col-md-4"><input type="number" name="stock_quantity" min="0" class="form-control" placeholder="Tồn kho" required></div>
           <div class="col-md-4"><button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> Thêm phiên bản</button></div>
-          <div class="col-12"><input name="image_url" class="form-control" placeholder="Link ảnh (không bắt buộc, https://...)"></div>
+          <div class="col-12"><input type="file" name="image" accept="image/*" class="form-control" data-image-input></div>
         </form>
       </div>
     </div>

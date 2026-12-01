@@ -227,8 +227,8 @@ CREATE TABLE vouchers (
 ) ENGINE=InnoDB;
 
 INSERT INTO users (email, password_hash, full_name, role) VALUES
- ('sellerA@mail.com', 'hash', 'Nguyen Van A', 'seller'),
- ('sellerB@mail.com', 'hash', 'Tran Thi B', 'seller');
+ ('farm91000@gmail.com', '123456', 'Nguyen Van A', 'admin');
+ 
 
 INSERT INTO shops (user_id, shop_name, slug, commission_rate, status) VALUES
  (1, 'Shop Thời Trang A', 'shop-a', 10.00, 'approved'),
@@ -266,6 +266,5 @@ ALTER TABLE categories
   ADD COLUMN proposed_by_shop_id BIGINT UNSIGNED NULL AFTER approval_status,
   ADD COLUMN reject_reason VARCHAR(255) NULL AFTER proposed_by_shop_id,
   ADD CONSTRAINT fk_categories_shop FOREIGN KEY (proposed_by_shop_id) REFERENCES shops(id) ON DELETE SET NULL;
+  
   select * from users;
-  UPDATE users SET email = 'seller@gmail.com'WHERE id = 1;
-   UPDATE users SET email = 'sellerB@gmail.com'WHERE id = 2;

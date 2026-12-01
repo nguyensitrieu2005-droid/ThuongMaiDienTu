@@ -1,6 +1,7 @@
 // Gom tat ca cac nhom route
 const router = require('express').Router();
 
+router.use('/', require('./image.routes'));
 router.use('/', require('./store.routes'));
 router.use('/', require('./auth.routes'));
 router.use('/cart', require('./cart.routes'));
