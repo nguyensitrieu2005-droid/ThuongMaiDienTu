@@ -1,4 +1,4 @@
-<%- include('../partials/panel-start', { panel: 'admin', active: 'payouts', title: 'Thanh toán cho shop', subtitle: 'Tiền giữa sàn và cửa hàng sau khi đơn hàng hoàn thành' }) %>
+<%- include('../partials/panel-start', { panel: 'admin', active: 'payouts', title: 'Thanh toán cho shop', subtitle: 'Tiền giữa sàn và cửa hàng sau khi đơn hàng hoàn thành', actions: '<a href="/admin/export/payouts' + exportQs.replace(/&/g, '&amp;') + '" class="btn btn-success"><i class="bi bi-file-earmark-spreadsheet"></i> Xuất file Excel</a>' }) %>
 <%
   const isCollect = direction === 'collect';
   const dirQ = isCollect ? 'dir=collect' : '';

@@ -1,4 +1,4 @@
-<%- include('../partials/panel-start', { panel: 'admin', active: 'dashboard', title: 'Tổng quan', subtitle: 'Tình hình hoạt động của sàn thương mại điện tử' }) %>
+<%- include('../partials/panel-start', { panel: 'admin', active: 'dashboard', title: 'Tổng quan', subtitle: 'Tình hình hoạt động của sàn thương mại điện tử', actions: '<a href="/admin/export/summary' + exportQs.replace(/&/g, '&amp;') + '" class="btn btn-success"><i class="bi bi-file-earmark-spreadsheet"></i> Xuất file Excel</a>' }) %>
 <%
   const payBadge = { unpaid: 'warning', paid: 'success', refunded: 'secondary', failed: 'danger' };
   const bigStats = [

@@ -1,4 +1,4 @@
-<%- include('../partials/panel-start', { panel: 'admin', active: 'reviews', title: 'Đánh giá', subtitle: 'Kiểm duyệt đánh giá của khách hàng, xóa nội dung vi phạm' }) %>
+<%- include('../partials/panel-start', { panel: 'admin', active: 'reviews', title: 'Đánh giá', subtitle: 'Kiểm duyệt đánh giá của khách hàng, xóa nội dung vi phạm', actions: '<a href="/admin/export/reviews' + exportQs.replace(/&/g, '&amp;') + '" class="btn btn-success"><i class="bi bi-file-earmark-spreadsheet"></i> Xuất file Excel</a>' }) %>
 <%
   const qs = (over) => {
     const p = Object.assign({ rating: rating || '', shop: shopId || '', product: productId || '', q: keyword, page: 1 }, over);

@@ -1,4 +1,4 @@
-<%- include('../partials/panel-start', { panel: 'admin', active: 'users', title: 'Người dùng', subtitle: 'Danh sách tài khoản trên hệ thống' }) %>
+<%- include('../partials/panel-start', { panel: 'admin', active: 'users', title: 'Người dùng', subtitle: 'Danh sách tài khoản trên hệ thống', actions: '<a href="/admin/export/users' + exportQs.replace(/&/g, '&amp;') + '" class="btn btn-success"><i class="bi bi-file-earmark-spreadsheet"></i> Xuất file Excel</a>' }) %>
 <%
   const roleLabel = { customer: 'Khách hàng', seller: 'Người bán', admin: 'Quản trị' };
   const roleBadge = { customer: 'secondary', seller: 'success', admin: 'primary' };

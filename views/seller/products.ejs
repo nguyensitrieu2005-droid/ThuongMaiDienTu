@@ -1,4 +1,4 @@
-<%- include('../partials/panel-start', { panel: 'seller', active: 'products', title: 'Sản phẩm', subtitle: 'Quản lý sản phẩm của cửa hàng. Sản phẩm mới cần admin duyệt trước khi hiển thị cho khách.', actions: '<a href="/seller/products/new" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Thêm sản phẩm</a>' }) %>
+<%- include('../partials/panel-start', { panel: 'seller', active: 'products', title: 'Sản phẩm', subtitle: 'Quản lý sản phẩm của cửa hàng. Sản phẩm mới cần admin duyệt trước khi hiển thị cho khách.', actions: '<a href="/seller/products/new" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Thêm sản phẩm</a> ' + '<a href="/seller/export/products' + exportQs.replace(/&/g, '&amp;') + '" class="btn btn-success"><i class="bi bi-file-earmark-spreadsheet"></i> Xuất file Excel</a>' }) %>
 <div class="pcard mb-4">
   <% if (!products.length) { %>
     <div class="empty"><i class="bi bi-box-seam"></i>Cửa hàng chưa có sản phẩm nào.<br><a href="/seller/products/new" class="btn btn-primary btn-sm mt-3">Thêm sản phẩm đầu tiên</a></div>

@@ -11,6 +11,7 @@ const category = require('../controllers/admin/category.controller');
 const payout = require('../controllers/admin/payout.controller');
 const order = require('../controllers/admin/order.controller');
 const review = require('../controllers/admin/review.controller');
+const exporter = require('../controllers/admin/export.controller');
 
 // Dang nhap rieng cua admin (khong can dang nhap truoc)
 router.get('/login', auth.showLogin);
@@ -21,6 +22,9 @@ router.post('/logout', auth.logout);
 router.use(requireAdmin, adminContext);
 
 router.get('/', dashboard.index);
+
+// Xuat file CSV: orders, products, shops, users, payouts, reviews, summary
+router.get('/export/:type', exporter.download);
 
 router.get('/products', product.list);
 router.get('/products/:id', product.detail);

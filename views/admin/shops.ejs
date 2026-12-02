@@ -1,4 +1,4 @@
-<%- include('../partials/panel-start', { panel: 'admin', active: 'shops', title: 'Cửa hàng', subtitle: 'Duyệt cửa hàng mới, điều chỉnh hoa hồng và theo dõi hoạt động' }) %>
+<%- include('../partials/panel-start', { panel: 'admin', active: 'shops', title: 'Cửa hàng', subtitle: 'Duyệt cửa hàng mới, điều chỉnh hoa hồng và theo dõi hoạt động', actions: '<a href="/admin/export/shops' + exportQs.replace(/&/g, '&amp;') + '" class="btn btn-success"><i class="bi bi-file-earmark-spreadsheet"></i> Xuất file Excel</a>' }) %>
 <%
   const tabs = [['', 'Tất cả', counts.all], ['pending', 'Chờ duyệt', counts.pending], ['approved', 'Đã duyệt', counts.approved], ['suspended', 'Bị khóa', counts.suspended]];
 %>

@@ -7,6 +7,7 @@ const product = require('../controllers/seller/product.controller');
 const category = require('../controllers/seller/category.controller');
 const order = require('../controllers/seller/order.controller');
 const payment = require('../controllers/seller/payment.controller');
+const exporter = require('../controllers/seller/export.controller');
 const uploadImage = require('../middleware/upload');
 
 // Mo shop: chi can dang nhap
@@ -18,6 +19,9 @@ router.get('/', requireSeller, sellerContext, shop.dashboard);
 
 // Tu day tro xuong: can co shop va shop da duoc admin duyet
 router.use(requireSeller, requireApprovedShop, sellerContext);
+
+// Xuat file CSV: orders, products
+router.get('/export/:type', exporter.download);
 
 router.get('/payment', payment.show);
 router.post('/payment', payment.save);

@@ -1,4 +1,4 @@
-<%- include('../partials/panel-start', { panel: 'seller', active: 'orders', title: 'Đơn hàng', subtitle: 'Xác nhận, giao hàng và theo dõi đơn của cửa hàng' }) %>
+<%- include('../partials/panel-start', { panel: 'seller', active: 'orders', title: 'Đơn hàng', subtitle: 'Xác nhận, giao hàng và theo dõi đơn của cửa hàng', actions: '<a href="/seller/export/orders' + exportQs.replace(/&/g, '&amp;') + '" class="btn btn-success"><i class="bi bi-file-earmark-spreadsheet"></i> Xuất file Excel</a>' }) %>
 <%
   const stepKeys = ['pending', 'confirmed', 'shipping', 'completed'];
   const stepLabels = ['Chờ xác nhận', 'Đã xác nhận', 'Đang giao', 'Hoàn thành'];
